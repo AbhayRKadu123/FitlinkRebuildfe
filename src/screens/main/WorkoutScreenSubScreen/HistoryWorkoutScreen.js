@@ -13,6 +13,10 @@ import {
 
 import { Ionicons } from '@react-native-vector-icons/ionicons';
 import API from '../../../api/api';
+import {
+  // ScrollView,
+  RefreshControl,
+} from 'react-native';
 // --------------------------------------------------
 // DUMMY HISTORY DATA
 // --------------------------------------------------
@@ -76,54 +80,60 @@ const mockHistory = {
 const HistoryWorkoutScreen = ({ navigation, route }) => {
 
   // Dummy data for now
-const Id = route?.params?.Id;
+  const Id = route?.params?.Id;
 
-const [workout, setWorkout] = useState(null);
-const [loading, setLoading] = useState(true);
+  const [workout, setWorkout] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [refreshing,setrefreshing] = useState(false)
+   const onRefresh = async () => {
+    setrefreshing(true);
+    // await getAllRoutine();
+    setrefreshing(false);
+    // setselectedid(null);
+  };
+  useEffect(() => {
+    const fetchWorkoutHistory = async () => {
+      // Alert.alert('success', 'Workout session ID is not missing');
 
-useEffect(() => {
-  const fetchWorkoutHistory = async () => {
-        // Alert.alert('success', 'Workout session ID is not missing');
+      try {
+        if (!Id) {
+          Alert.alert('Error', 'Workout session ID is missing');
+          return;
+        }
 
-    try {
-      if (!Id) {
-        Alert.alert('Error', 'Workout session ID is missing');
-        return;
-      }
+        setLoading(true);
 
-      setLoading(true);
+        const response = await API.get(`/routines/${Id}`);
 
-      const response = await API.get(`/routines/${Id}`);
-
-      setWorkout(response.data.data);
+        setWorkout(response.data.data);
         // Alert.alert('success', 'Workout fetched successfully');
 
 
-    } catch (error) {
-      console.log(
-        'Fetch workout history error:',
-        error.response?.data || error.message
-      );
+      } catch (error) {
+        console.log(
+          'Fetch workout history error:',
+          error.response?.data || error.message
+        );
 
-      Alert.alert(
-        'Error',
-        error.response?.data?.message || 'Failed to fetch workout history'
-      );
-    } finally {
-      setLoading(false);
+        Alert.alert(
+          'Error',
+          error.response?.data?.message || 'Failed to fetch workout history'
+        );
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchWorkoutHistory();
+  }, [Id]);
+
+  const [expandedExercises, setExpandedExercises] = useState([]);
+
+  useEffect(() => {
+    if (workout?.exercises) {
+      setExpandedExercises(workout?.exercises?.map(() => true));
     }
-  };
-
-  fetchWorkoutHistory();
-}, [Id]);
-
-const [expandedExercises, setExpandedExercises] = useState([]);
-
-useEffect(() => {
-  if (workout?.exercises) {
-    setExpandedExercises(workout?.exercises?.map(() => true));
-  }
-}, [workout]);
+  }, [workout]);
 
   // --------------------------------------------------
   // HELPER VALUES
@@ -149,7 +159,10 @@ useEffect(() => {
     hour: '2-digit',
     minute: '2-digit',
   });
-
+  // function onRefresh(){
+  //   setrefreshing
+  // }
+ 
   // --------------------------------------------------
   // EXPAND / COLLAPSE
   // --------------------------------------------------
@@ -165,38 +178,38 @@ useEffect(() => {
   // --------------------------------------------------
   // UI
   // --------------------------------------------------
-if (loading) {
+  if (loading) {
+    return (
+      <SafeAreaView style={styles.container}>
+        <Text style={{ textAlign: 'center', marginTop: 50 }}>
+          Loading workout history...
+        </Text>
+      </SafeAreaView>
+    );
+  }
+
+  if (!workout) {
+    return (
+      <SafeAreaView style={styles.container}>
+        <Text style={{ textAlign: 'center', marginTop: 50 }}>
+          Workout history not found.
+        </Text>
+      </SafeAreaView>
+    );
+  }
   return (
-    <SafeAreaView style={styles.container}>
-      <Text style={{ textAlign: 'center', marginTop: 50 }}>
-        Loading workout history...
-      </Text>
-    </SafeAreaView>
-  );
-}
 
-if (!workout) {
-  return (
-    <SafeAreaView style={styles.container}>
-      <Text style={{ textAlign: 'center', marginTop: 50 }}>
-        Workout history not found.
-      </Text>
-    </SafeAreaView>
-  );
-}
-  return (
-    
-  
 
-   
-      
+
+
+
 
     <SafeAreaView style={styles.container}>
-     
 
-      
-      
-      
+
+
+
+
       <StatusBar
         backgroundColor="#F7F9FE"
         barStyle="dark-content"
@@ -205,6 +218,15 @@ if (!workout) {
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+            colors={['#2563EB']}
+            progressBackgroundColor="#FFFFFF"
+            size="default"
+          />
+        }
       >
 
         {/* HEADER */}
@@ -575,7 +597,7 @@ if (!workout) {
 
       </ScrollView>
     </SafeAreaView>
-  
+
 
   );
 };

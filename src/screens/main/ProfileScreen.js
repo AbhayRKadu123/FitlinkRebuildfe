@@ -79,7 +79,15 @@ const ProfileScreen = ({ navigation }) => {
       navigation.navigate("setting")
 
 
+    } else if (title == "Nutritionprofile") {
+      navigation.navigate("Nutritionprofile")
     }
+    else if (title == "MyGoalScreen") {
+      navigation.navigate("MyGoalScreen")
+    }
+    
+    // MyGoalScreen
+    // MyGoalScreen
     else {
       Alert.alert(title, `${title} functionality coming soon!`);
     }
@@ -198,7 +206,7 @@ const ProfileScreen = ({ navigation }) => {
             icon="locate-outline"
             title="My Goals"
             subtitle={user.goal}
-            onPress={() => handleMenuPress('My Goals')}
+            onPress={() => handleMenuPress('MyGoalScreen')}
           />
 
           <View style={styles.menuDivider} />
@@ -208,8 +216,9 @@ const ProfileScreen = ({ navigation }) => {
             title="Nutrition Profile"
             subtitle={`${user.calories} • ${user.protein}`}
             color="#20A66B"
-            onPress={() => handleMenuPress('Nutrition Profile')}
+            onPress={() => handleMenuPress('Nutritionprofile')}
           />
+          Nutritionprofile
         </View>
 
         {/* App Settings */}

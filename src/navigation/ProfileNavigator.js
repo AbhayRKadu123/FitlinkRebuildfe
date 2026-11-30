@@ -8,6 +8,8 @@ import AboutFitlink from '../screens/main/ProfileScreenSubscreens/AboutFitlink.j
 import HelpAndSupport from "../screens/main/ProfileScreenSubscreens/HelpAndSupport.js"
 import setting from "../screens/main/ProfileScreenSubscreens/setting.js"
 import NotificationPage from "../screens/main/ProfileScreenSubscreens/NotificationPage.js"
+import Nutritionprofile from "../screens/main/ProfileScreenSubscreens/Nutritionprofile.js"
+import MyGoalScreen from "../screens/main/ProfileScreenSubscreens/MyGoalScreen.js"
 const Stack = createNativeStackNavigator();
 
 export default function ProfileNavigation() {
@@ -22,10 +24,20 @@ export default function ProfileNavigation() {
         name="Profile"
         component={ProfileScreen}
       />
+      {/* MyGoalScreen */}
+      <Stack.Screen
+        name="MyGoalScreen"
+        component={MyGoalScreen}
+      />
        <Stack.Screen
         name="AboutFitlink"
         component={AboutFitlink}
       />
+       <Stack.Screen
+        name="Nutritionprofile"
+        component={Nutritionprofile}
+      />
+      {/* Nutritionprofile */}
       {/* HelpAndSupport */}
        <Stack.Screen
         name="HelpAndSupport"

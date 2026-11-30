@@ -132,7 +132,7 @@ const LogWorkoutScreen = ({ navigation, route }) => {
   }, [routineId]);
   const [notes, setNotes] = useState('');
   const [saving, setSaving] = useState(false);
-  const [startTime] = useState(new Date());
+  const [startTime, setStartTime] = useState(new Date());
   const [refreshing, setRefreshing] = useState(false);
   const [showhistory, setshowhistory] = useState(false)
   const [PreviousWorkout, setPreviousWorkout] = useState(null)
@@ -244,70 +244,74 @@ const LogWorkoutScreen = ({ navigation, route }) => {
         if (existingSession?._id) {
           setExistingSessionId(existingSession._id);
           setNotes(existingSession.notes || '');
+
+          if (existingSession.startTime) {
+            setStartTime(new Date(existingSession.startTime));
+          }
         }
 
-// 3. Load exercises from today's session if it exists.
-// Otherwise, load exercises from the saved routine.
+        // 3. Load exercises from today's session if it exists.
+        // Otherwise, load exercises from the saved routine.
 
-let mappedExercises = [];
+        let mappedExercises = [];
 
-if (
-  existingSession &&
-  Array.isArray(existingSession.exercises)
-) {
-  // Load actual exercises saved in today's workout session
-  mappedExercises = existingSession.exercises.map((item) => {
-    const exerciseId =
-      item.exerciseId?._id || item.exerciseId;
+        if (
+          existingSession &&
+          Array.isArray(existingSession.exercises)
+        ) {
+          // Load actual exercises saved in today's workout session
+          mappedExercises = existingSession.exercises.map((item) => {
+            const exerciseId =
+              item.exerciseId?._id || item.exerciseId;
 
-    return {
-      exerciseId: String(exerciseId),
-      exerciseName: item.exerciseName || 'Exercise',
-      muscleGroup: item.muscleGroup || '',
+            return {
+              exerciseId: String(exerciseId),
+              exerciseName: item.exerciseName || 'Exercise',
+              muscleGroup: item.muscleGroup || '',
 
-      sets: item.sets?.length
-        ? item.sets.map((set) => ({
-            weight: String(set.weight ?? ''),
-            reps: String(set.reps ?? ''),
-          }))
-        : [{ weight: '', reps: '' }],
+              sets: item.sets?.length
+                ? item.sets.map((set) => ({
+                  weight: String(set.weight ?? ''),
+                  reps: String(set.reps ?? ''),
+                }))
+                : [{ weight: '', reps: '' }],
 
-      expanded: true,
-    };
-  });
+              expanded: true,
+            };
+          });
 
-} else {
-  // No existing session: load the original routine exercises
-  mappedExercises = (routineData.exercises || []).map((item) => {
-    const exerciseDetails = item.exerciseId;
+        } else {
+          // No existing session: load the original routine exercises
+          mappedExercises = (routineData.exercises || []).map((item) => {
+            const exerciseDetails = item.exerciseId;
 
-    const targetSetCount = Number(item.sets) || 1;
+            const targetSetCount = Number(item.sets) || 1;
 
-    return {
-      exerciseId: String(exerciseDetails?._id),
-      exerciseName:
-        exerciseDetails?.name ||
-        exerciseDetails?.exerciseName ||
-        'Exercise',
+            return {
+              exerciseId: String(exerciseDetails?._id),
+              exerciseName:
+                exerciseDetails?.name ||
+                exerciseDetails?.exerciseName ||
+                'Exercise',
 
-      muscleGroup: exerciseDetails?.muscleGroup || '',
+              muscleGroup: exerciseDetails?.muscleGroup || '',
 
-      sets: Array.from(
-        { length: targetSetCount },
-        () => ({
-          weight: '',
-          reps: '',
-        })
-      ),
+              sets: Array.from(
+                { length: targetSetCount },
+                () => ({
+                  weight: '',
+                  reps: '',
+                })
+              ),
 
-      expanded: true,
-    };
-  });
-}
+              expanded: true,
+            };
+          });
+        }
 
-setExercises(mappedExercises);
+        setExercises(mappedExercises);
 
-console.log('Loaded exercises:', mappedExercises);
+        console.log('Loaded exercises:', mappedExercises);
 
 
         // 3. Map routine exercises and merge existing session values
@@ -468,7 +472,7 @@ console.log('Loaded exercises:', mappedExercises);
   // --------------------------------------------------
   // EXPAND / COLLAPSE EXERCISE
   // --------------------------------------------------
-  
+
 
   const handleToggleExercise = (exerciseIndex) => {
     setExercises((previous) =>
@@ -486,7 +490,7 @@ console.log('Loaded exercises:', mappedExercises);
 
   const handleAddExercise = () => {
     setShowAddExercise(true)
-    
+
   };
 
   // --------------------------------------------------
@@ -593,11 +597,24 @@ console.log('Loaded exercises:', mappedExercises);
       });
       return;
     }
+    const endTime = new Date();
+
+    const durationMinutes = Math.max(
+      0,
+      Math.round(
+        (endTime.getTime() - startTime.getTime()) / 60000
+      )
+    );
     const payload = {
       routineId,
       routineName: routine?.title || 'Workout',
       date: new Date().toISOString(),
+      // startTime: startTime.toISOString(),
+      // durationMinutes,
+      // endTime,
       startTime: startTime.toISOString(),
+      endTime: endTime.toISOString(),
+      durationMinutes,
       notes: notes.trim(),
 
       exercises: exercises
@@ -682,32 +699,32 @@ console.log('Loaded exercises:', mappedExercises);
     month: 'short',
     year: 'numeric',
   });
-const handleSelectExercise = selected => {
-  const alreadyExists = exercises.some(
-    item => String(item.exerciseId) === String(selected.id)
-  );
+  const handleSelectExercise = selected => {
+    const alreadyExists = exercises.some(
+      item => String(item.exerciseId) === String(selected.id)
+    );
 
-  if (alreadyExists) {
-    Alert.alert('Already Added', 'This exercise is already in your workout.');
-    return;
-  }
+    if (alreadyExists) {
+      Alert.alert('Already Added', 'This exercise is already in your workout.');
+      return;
+    }
 
-  setExercises(prev => [
-    ...prev,
-    {
-      exerciseId: selected.id,
-      exerciseName: selected.name,
-      muscleGroup: selected.muscle || '',
-      sets: [
-        {
-          weight: '',
-          reps: '',
-        },
-      ],
-      expanded: true,
-    },
-  ]);
-};
+    setExercises(prev => [
+      ...prev,
+      {
+        exerciseId: selected.id,
+        exerciseName: selected.name,
+        muscleGroup: selected.muscle || '',
+        sets: [
+          {
+            weight: '',
+            reps: '',
+          },
+        ],
+        expanded: true,
+      },
+    ]);
+  };
   // --------------------------------------------------
   // UI
   // --------------------------------------------------

@@ -187,10 +187,7 @@ const LogWorkoutScreen = ({ navigation, route }) => {
 
   //   fetchWorkout();
   // }, [route?.params?.routine?._id, route?.params?.routine?.id]);
-
-
-  useEffect(() => {
-    const getPreviousWorkout = async () => {
+ const getPreviousWorkout = async () => {
       try {
         const response = await API.get(
           `/routines/previous/${routineId}`
@@ -253,63 +250,116 @@ const LogWorkoutScreen = ({ navigation, route }) => {
         // 3. Load exercises from today's session if it exists.
         // Otherwise, load exercises from the saved routine.
 
-        let mappedExercises = [];
+        // let mappedExercises = [];
 
-        if (
-          existingSession &&
-          Array.isArray(existingSession.exercises)
-        ) {
-          // Load actual exercises saved in today's workout session
-          mappedExercises = existingSession.exercises.map((item) => {
-            const exerciseId =
-              item.exerciseId?._id || item.exerciseId;
+        // if (
+        //   existingSession &&
+        //   Array.isArray(existingSession.exercises)
+        // ) {
+        //   // Load actual exercises saved in today's workout session
+        //   mappedExercises = existingSession.exercises.map((item) => {
+        //     const exerciseId =
+        //       item.exerciseId?._id || item.exerciseId;
 
-            return {
-              exerciseId: String(exerciseId),
-              exerciseName: item.exerciseName || 'Exercise',
-              muscleGroup: item.muscleGroup || '',
+        //     return {
+        //       exerciseId: String(exerciseId),
+        //       exerciseName: item.exerciseName || 'Exercise',
+        //       muscleGroup: item.muscleGroup || '',
 
-              sets: item.sets?.length
-                ? item.sets.map((set) => ({
-                  weight: String(set.weight ?? ''),
-                  reps: String(set.reps ?? ''),
-                }))
-                : [{ weight: '', reps: '' }],
+        //       sets: item.sets?.length
+        //         ? item.sets.map((set) => ({
+        //           weight: String(set.weight ?? ''),
+        //           reps: String(set.reps ?? ''),
+        //         }))
+        //         : [{ weight: '', reps: '' }],
 
-              expanded: true,
-            };
-          });
+        //       expanded: true,
+        //     };
+        //   });
 
-        } else {
-          // No existing session: load the original routine exercises
-          mappedExercises = (routineData.exercises || []).map((item) => {
-            const exerciseDetails = item.exerciseId;
+        // } else {
+        //   // No existing session: load the original routine exercises
+        //   mappedExercises = (routineData.exercises || []).map((item) => {
+        //     const exerciseDetails = item.exerciseId;
 
-            const targetSetCount = Number(item.sets) || 1;
+        //     const targetSetCount = Number(item.sets) || 1;
 
-            return {
-              exerciseId: String(exerciseDetails?._id),
-              exerciseName:
-                exerciseDetails?.name ||
-                exerciseDetails?.exerciseName ||
-                'Exercise',
+        //     return {
+        //       exerciseId: String(exerciseDetails?._id),
+        //       exerciseName:
+        //         exerciseDetails?.name ||
+        //         exerciseDetails?.exerciseName ||
+        //         'Exercise',
 
-              muscleGroup: exerciseDetails?.muscleGroup || '',
+        //       muscleGroup: exerciseDetails?.muscleGroup || '',
 
-              sets: Array.from(
-                { length: targetSetCount },
-                () => ({
-                  weight: '',
-                  reps: '',
-                })
-              ),
+        //       sets: Array.from(
+        //         { length: targetSetCount },
+        //         () => ({
+        //           weight: '',
+        //           reps: '',
+        //         })
+        //       ),
 
-              expanded: true,
-            };
-          });
-        }
+        //       expanded: true,
+        //     };
+        //   });
+        // }
 
-        setExercises(mappedExercises);
+        // setExercises(mappedExercises);
+        const mappedExercises = (routineData.exercises || []).map((item) => {
+  const exerciseDetails = item.exerciseId;
+
+  const exerciseId = String(
+    exerciseDetails?._id || exerciseDetails
+  );
+
+  // Find this exercise in the existing session, if available
+  const savedExercise = existingSession?.exercises?.find(
+    (saved) =>
+      String(saved.exerciseId?._id || saved.exerciseId) === exerciseId
+  );
+
+  const savedSets = savedExercise?.sets || [];
+
+  const targetSetCount = Number(item.sets) || 1;
+
+  // Keep the greater number of routine sets or saved sets
+  const totalSetCount = Math.max(
+    targetSetCount,
+    savedSets.length
+  );
+
+  const sets = Array.from({ length: totalSetCount }, (_, index) => ({
+    weight:
+      savedSets[index]?.weight != null
+        ? String(savedSets[index].weight)
+        : '',
+    reps:
+      savedSets[index]?.reps != null
+        ? String(savedSets[index].reps)
+        : '',
+  }));
+
+  return {
+    exerciseId,
+    exerciseName:
+      savedExercise?.exerciseName ||
+      exerciseDetails?.name ||
+      exerciseDetails?.exerciseName ||
+      'Exercise',
+
+    muscleGroup:
+      savedExercise?.muscleGroup ||
+      exerciseDetails?.muscleGroup ||
+      '',
+
+    sets,
+    expanded: true,
+  };
+});
+
+setExercises(mappedExercises);
 
         console.log('Loaded exercises:', mappedExercises);
 
@@ -379,6 +429,9 @@ const LogWorkoutScreen = ({ navigation, route }) => {
         setLoading(false);
       }
     };
+
+  useEffect(() => {
+   
     getPreviousWorkout();
     fetchWorkout();
   }, [routineId]);
@@ -406,6 +459,11 @@ const LogWorkoutScreen = ({ navigation, route }) => {
   const onRefresh = async () => {
     setRefreshing(true);
     // await getAllRoutine();
+     getPreviousWorkout();
+    fetchWorkout();
+    setExercises([]);
+    setPreviousWorkout(null)
+    setExistingSessionId(null);
     setRefreshing(false);
     // setselectedid(null);
   };
@@ -659,6 +717,8 @@ const LogWorkoutScreen = ({ navigation, route }) => {
           payload
         );
       }
+        getPreviousWorkout();
+    fetchWorkout();
 
       Toast.show({
         type: 'success',
@@ -940,7 +1000,7 @@ const LogWorkoutScreen = ({ navigation, route }) => {
                       }
                       placeholder="0"
                       placeholderTextColor="#A0A9BA"
-                      keyboardType="decimal-pad"
+                      keyboardType="dec`ima`l-pad"
                     />
 
                     <TextInput

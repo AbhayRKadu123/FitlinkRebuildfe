@@ -14,3 +14,4 @@ export default function App() {
     </SafeAreaProvider>
   );
 }
+// .\gradlew.bat assembleRelease

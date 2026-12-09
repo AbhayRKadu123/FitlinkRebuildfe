@@ -11,13 +11,14 @@ import {
 import { useEffect } from 'react';
 import { Ionicons } from '@react-native-vector-icons/ionicons';
 import { useState } from 'react';
+import StepCounterCard from '../../components/StepCounterCard';
 import {
   // ScrollView,
   RefreshControl,
 } from 'react-native';
 import API from '../../api/api'; // Adjust the import path as necessaryR
 import * as Keychain from 'react-native-keychain';
-const recentWorkou= [
+const recentWorkou = [
   {
     id: '1',
     title: 'Push Day',
@@ -84,44 +85,44 @@ export default function HomeScreen({ navigation }) {
     }
   };
   const [weeklyActivity, setWeeklyActivity] = useState([]);
-const [weeklyWorkoutCount, setWeeklyWorkoutCount] = useState(0);
+  const [weeklyWorkoutCount, setWeeklyWorkoutCount] = useState(0);
 
-const fetchWeeklyActivity = async () => {
-  try {
-    const response = await API.get('/homepagedata/weekly-activity');
+  const fetchWeeklyActivity = async () => {
+    try {
+      const response = await API.get('/homepagedata/weekly-activity');
 
-    if (response.data.success) {
-      setWeeklyActivity(response.data.data.weeklyActivity);
-      setWeeklyWorkoutCount(response.data.data.weeklyWorkoutCount);
+      if (response.data.success) {
+        setWeeklyActivity(response.data.data.weeklyActivity);
+        setWeeklyWorkoutCount(response.data.data.weeklyWorkoutCount);
+      }
+    } catch (error) {
+      console.log(
+        'Weekly Activity Error:',
+        error.response?.data || error.message
+      );
     }
-  } catch (error) {
-    console.log(
-      'Weekly Activity Error:',
-      error.response?.data || error.message
-    );
-  }
-};
-const [recentWorkouts, setRecentWorkouts] = useState([]);
+  };
+  const [recentWorkouts, setRecentWorkouts] = useState([]);
 
-const fetchRecentWorkouts = async () => {
-  try {
-    const response = await API.get('/homepagedata/recent-workouts');
+  const fetchRecentWorkouts = async () => {
+    try {
+      const response = await API.get('/homepagedata/recent-workouts');
 
-    if (response.data.success) {
-      setRecentWorkouts(response.data.data);
+      if (response.data.success) {
+        setRecentWorkouts(response.data.data);
+      }
+    } catch (error) {
+      console.log(
+        'Recent Workouts Error:',
+        error.response?.data || error.message
+      );
     }
-  } catch (error) {
-    console.log(
-      'Recent Workouts Error:',
-      error.response?.data || error.message
-    );
-  }
-};
+  };
 
-useEffect(() => {
-  fetchWeeklyActivity();
-  fetchRecentWorkouts();
-}, []);
+  useEffect(() => {
+    fetchWeeklyActivity();
+    fetchRecentWorkouts();
+  }, []);
   const hasRecentWorkouts = true;
   const [refreshing, setRefreshing] = useState(false);
   const weeklyActivitys = [
@@ -176,6 +177,8 @@ useEffect(() => {
             <Ionicons name="person-outline" size={25} color="#2563EB" />
           </Pressable>
         </View>
+        {/* step counter card */}
+        
 
         {/* Today's workout status */}
         <View style={styles.statusCard}>
@@ -219,7 +222,15 @@ useEffect(() => {
             {todayActivity?.hasCompletedWorkoutToday ? `${todayActivity?.workouts.length} workout completed` : 'No workout logged yet'}
           </Text>
         </View>
+
+        {/* step counter card */}
+        <StepCounterCard
+          
+        />
         {/* Weekly Activity */}
+
+
+
         <View style={styles.weeklyCard}>
           <View style={styles.weeklyHeader}>
             <View>
@@ -347,7 +358,7 @@ useEffect(() => {
           </Pressable>
         </View>
 
-        {recentWorkouts.length>0 ? (
+        {recentWorkouts.length > 0 ? (
           recentWorkouts.map(workout => (
             <Pressable
               key={workout.id}

@@ -19,6 +19,10 @@ import {
   // ScrollView,
   RefreshControl,
 } from 'react-native';
+import {
+  requestNotificationPermission,
+  getFCMToken,
+} from '../../services/notificationService';
 
 import { saveData, getData, removeData } from '../../storage/storage';
 // import API from '../../api/api'; // Adjust the import path as necessaryR
@@ -84,8 +88,8 @@ export default function LoginScreen({ navigation }) {
       });
 
       const { token, user } = response.data;
-      
-    await saveData('token', token);
+
+      await saveData('token', token);
 
       // Securely store JWT token
       await Keychain.setGenericPassword(
@@ -100,6 +104,16 @@ export default function LoginScreen({ navigation }) {
         text1: 'Welcome Back!',
         text2: 'Login successful.',
       });
+      const permissionGranted = await requestNotificationPermission();
+
+      if (permissionGranted) {
+        const fcmToken = await getFCMToken();
+
+        if (fcmToken) {
+          // Send FCM token to backend
+          // Save it against the logged-in user in MongoDB
+        }
+      }
 
       navigation.replace('Main');
 

@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "112268731920",
+    "project_id": "fitlink-69979",
+    "storage_bucket": "fitlink-69979.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:112268731920:android:9f4e01ccceef2aabe40c95",
+        "android_client_info": {
+          "package_name": "com.fitlink"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAFXqTX1-mWBECffkkNVdP4oGKvxEkIkdo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -9,6 +9,7 @@ import HistoryScreen from '../screens/main/HistoryScreen';
 import ProfileScreen from '../screens/main/ProfileScreen';
 import HistoryNavigation from "../navigation/HistoryNavigation" 
 import ProfileNavigation from "../navigation/ProfileNavigator"
+import HomeNavigation from "../navigation/HomeNavigation"
 const Tab = createBottomTabNavigator();
 
 const tabIcons = {
@@ -49,7 +50,7 @@ export default function AppTabs() {
         },
       })}
     >
-      <Tab.Screen name="Home" component={HomeScreen} />
+      <Tab.Screen name="Home" component={HomeNavigation} />
       <Tab.Screen name="Workouts" component={workoutsnavigation} />
       <Tab.Screen name="History" component={HistoryNavigation} />
       <Tab.Screen name="Profile" component={ProfileNavigation} />

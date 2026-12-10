@@ -224,9 +224,7 @@ export default function HomeScreen({ navigation }) {
         </View>
 
         {/* step counter card */}
-        <StepCounterCard
-          
-        />
+      <StepCounterCard navigation={navigation} />
         {/* Weekly Activity */}
 
 

@@ -13,8 +13,8 @@ import axios from 'axios';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const API = axios.create({
-    // baseURL: 'http://192.168.0.6:5000/api',
-    baseURL:'https://fitlinkrebuildbackend.onrender.com/api',
+    baseURL: 'http://10.245.171.96:5000/api',
+    // baseURL:'https://fitlinkrebuildbackend.onrender.com/api',
     headers: {
         'Content-Type': 'application/json',
     },

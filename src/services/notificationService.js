@@ -14,6 +14,16 @@ import { Alert } from 'react-native';
 const messagingInstance = getMessaging();
 
 // Request notification permission
+import {
+  // getMessaging,
+  onTokenRefresh,
+} from '@react-native-firebase/messaging';
+
+// const messagingInstance = getMessaging();
+
+export const listenForTokenRefresh = (callback) => {
+  return onTokenRefresh(messagingInstance, callback);
+};
 export const requestNotificationPermission = async () => {
   try {
     const authStatus = await requestPermission(messagingInstance);

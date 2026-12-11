@@ -1,65 +1,69 @@
 
 import React, { useEffect } from 'react';
-import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+
+import {
+  SafeAreaProvider,
+  SafeAreaView,
+} from 'react-native-safe-area-context';
+
 import RootNavigator from './src/navigation/RootNavigator';
 import Toast from 'react-native-toast-message';
-// import Global from "./src"
+
 import {
-  requestNotificationPermission,
-  getFCMToken,
   notificationListener,
-} from './src/services/notificationService'
-import { Alert } from 'react-native';
+  listenForTokenRefresh,
+} from './src/services/notificationService';
+
+import API from './src/api/api';
+import { getData } from './src/utils/storage'; // Adjust if your storage helper has a different path
 
 export default function App() {
-useEffect(() => {
-  const unsubscribe = notificationListener();
+  useEffect(() => {
+    // Listen for incoming notifications
+    const unsubscribeNotification = notificationListener();
 
-  return () => {
-    if (typeof unsubscribe === 'function') {
-      unsubscribe();
-    }
-  };
-}, []);
-  
-// useEffect(() => {
-//   const initializeNotifications = async () => {
-//     try {
-//       const permissionGranted = await requestNotificationPermission();
+    // Listen for FCM token changes
+    const unsubscribeTokenRefresh = listenForTokenRefresh(
+      async newToken => {
+        console.log('New FCM token:', newToken);
 
-//       if (permissionGranted) {
-//         const token = await getFCMToken();
-//         // console.log('FitLink FCM Token:', token);
-//         //  Global.fcmToken = token;
+        try {
+          const token = await getData('token');
 
-//         console.log('Global FCM Token:',token);
-//         // Alert.alert('FCM Token', token);
-//       }
-//     } catch (error) {
-//       console.log('Notification initialization error:', error);
-//     }
-//   };
+          // Only register token if user is logged in
+          if (token && newToken) {
+            await API.post('/notifications/register-token', {
+              fcmToken: newToken,
+            });
 
-//   initializeNotifications();
+            console.log('Updated FCM token in backend');
+          }
+        } catch (error) {
+          console.log(
+            'FCM token update error:',
+            error.response?.data || error.message,
+          );
+        }
+      },
+    );
 
-//   const unsubscribe = notificationListener();
+    return () => {
+      if (typeof unsubscribeNotification === 'function') {
+        unsubscribeNotification();
+      }
 
-//   return () => {
-//     if (typeof unsubscribe === 'function') {
-//       unsubscribe();
-//     }
-//   };
-// }, []);
-
+      if (typeof unsubscribeTokenRefresh === 'function') {
+        unsubscribeTokenRefresh();
+      }
+    };
+  }, []);
 
   return (
     <SafeAreaProvider>
-      <SafeAreaView style={{ flex: 1, backgroundColor: 'white' }}>
+      <SafeAreaView style={{ flex: 1 }}>
         <RootNavigator />
         <Toast />
       </SafeAreaView>
     </SafeAreaProvider>
   );
 }
-
-// .\gradlew.bat assembleRelease

@@ -104,15 +104,22 @@ export default function LoginScreen({ navigation }) {
         text1: 'Welcome Back!',
         text2: 'Login successful.',
       });
-      const permissionGranted = await requestNotificationPermission();
+      try {
+        const permissionGranted = await requestNotificationPermission();
 
-      if (permissionGranted) {
-        const fcmToken = await getFCMToken();
+        if (permissionGranted) {
+          const fcmToken = await getFCMToken();
 
-        if (fcmToken) {
-          // Send FCM token to backend
-          // Save it against the logged-in user in MongoDB
+          if (fcmToken) {
+            await API.post('/notifications/register-token', {
+              fcmToken,
+            });
+
+            console.log('FCM token registered successfully');
+          }
         }
+      } catch (notificationError) {
+        console.log('FCM registration error:', notificationError);
       }
 
       navigation.replace('Main');

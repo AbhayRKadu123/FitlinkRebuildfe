@@ -85,7 +85,7 @@ const ProfileScreen = ({ navigation }) => {
     else if (title == "MyGoalScreen") {
       navigation.navigate("MyGoalScreen")
     }
-    
+
     // MyGoalScreen
     // MyGoalScreen
     else {
@@ -218,7 +218,15 @@ const ProfileScreen = ({ navigation }) => {
             color="#20A66B"
             onPress={() => handleMenuPress('Nutritionprofile')}
           />
-          Nutritionprofile
+          {/* Nutritionprofile */}
+          <MenuItem
+            icon="footsteps-outline"
+            title="Daily Step Goal"
+            subtitle={`${10000} steps`}
+            onPress={() => handleMenuPress('StepGoalScreen')}
+          />
+
+          <View style={styles.menuDivider} />
         </View>
 
         {/* App Settings */}

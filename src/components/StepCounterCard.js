@@ -5,6 +5,7 @@ import {
     Text,
     TouchableOpacity,
     StyleSheet,
+    Alert,
 } from 'react-native';
 
 import { Ionicons } from '@react-native-vector-icons/ionicons';
@@ -168,6 +169,7 @@ const StepCounterCard = ({ navigation }) => {
 
         } catch (err) {
             console.log('Step tracking error:', err);
+            // Alert.alert(err)
 
             setError(
                 err.response?.data?.message || err.message

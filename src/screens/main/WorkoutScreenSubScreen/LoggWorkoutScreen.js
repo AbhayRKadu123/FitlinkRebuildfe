@@ -558,24 +558,44 @@ const LogWorkoutScreen = ({ navigation, route }) => {
   // DELETE EXERCISE
   // --------------------------------------------------
 
-  const handleDeleteExercise = (exerciseIndex) => {
-    Alert.alert(
-      'Remove Exercise',
-      'Are you sure you want to remove this exercise?',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Remove',
-          style: 'destructive',
-          onPress: () => {
-            setExercises((previous) =>
-              previous.filter((_, index) => index !== exerciseIndex),
+ const handleDeleteExercise = ({ exerciseIndex, routineId, exerciseId }) => {
+  Alert.alert(
+    'Remove Exercise',
+    'Are you sure you want to remove this exercise?',
+    [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Remove',
+        style: 'destructive',
+        onPress: async () => {
+          try {
+            const response = await API.put(
+              `/routines/${routineId}/exercises/${exerciseId}/delete`
             );
-          },
+
+            if (response.data.success) {
+              setExercises(previous =>
+                previous.filter((_, index) => index !== exerciseIndex)
+              );
+
+              console.log('Exercise removed successfully');
+            }
+          } catch (error) {
+            console.log(
+              'Delete exercise error:',
+              error.response?.data || error.message
+            );
+
+            Alert.alert(
+              'Error',
+              error.response?.data?.message || 'Unable to remove exercise.'
+            );
+          }
         },
-      ],
-    );
-  };
+      },
+    ],
+  );
+};
 
   // --------------------------------------------------
   // SAVE WORKOUT API
@@ -762,7 +782,7 @@ const LogWorkoutScreen = ({ navigation, route }) => {
     month: 'short',
     year: 'numeric',
   });
-  const handleSelectExercise = selected => {
+  const handleSelectExercise = async selected => {
     const alreadyExists = exercises.some(
       item => String(item.exerciseId) === String(selected.id)
     );
@@ -772,22 +792,90 @@ const LogWorkoutScreen = ({ navigation, route }) => {
       return;
     }
 
-    setExercises(prev => [
-      ...prev,
-      {
+    try {
+      const payload = {
         exerciseId: selected.id,
-        exerciseName: selected.name,
-        muscleGroup: selected.muscle || '',
-        sets: [
+        sets: 3,
+        reps: 10,
+        restSeconds: 60,
+      };
+
+      // Call Add Exercise API
+      const response = await API.put(
+        `/routines/addexercise/${routineId}`,
+        payload
+      );
+
+      if (response.data.success) {
+        setExercises(prev => [
+          ...prev,
           {
-            weight: '',
-            reps: '',
+            exerciseId: selected.id,
+            exerciseName: selected.name,
+            muscleGroup: selected.muscle || '',
+            sets: [
+              {
+                weight: '',
+                reps: '',
+              },
+              {
+                weight: '',
+                reps: '',
+              },
+              {
+                weight: '',
+                reps: '',
+              },
+            ],
+            expanded: true,
           },
-        ],
-        expanded: true,
-      },
-    ]);
+        ]);
+
+        console.log('Exercise added:', response.data);
+      }
+    } catch (error) {
+      console.log(
+        'Add exercise error:',
+        error.response?.data || error.message
+      );
+
+      Alert.alert(
+        'Error',
+        error.response?.data?.message || 'Unable to add exercise.'
+      );
+    }
   };
+  // const handleSelectExercise = selected => {
+  //   const alreadyExists = exercises.some(
+  //     item => String(item.exerciseId) === String(selected.id)
+  //   );
+
+  //   if (alreadyExists) {
+  //     Alert.alert('Already Added', 'This exercise is already in your workout.');
+  //     return;
+  //   }
+
+  //   setExercises(prev => [
+  //     ...prev,
+  //     {
+  //       exerciseId: selected.id,
+  //       exerciseName: selected.name,
+  //       muscleGroup: selected.muscle || '',
+  //       sets: [
+  //         {
+  //           weight: '',
+  //           reps: '',
+  //         },
+  //       ],
+  //       expanded: true,
+  //     },
+  //   ]);
+  //    let response = await API.put(
+  //         `/routines/${existingSessionId}`,
+  //         payload
+  //       );
+
+  // };
   // --------------------------------------------------
   // UI
   // --------------------------------------------------
@@ -981,7 +1069,7 @@ const LogWorkoutScreen = ({ navigation, route }) => {
 
               <TouchableOpacity
                 style={styles.iconButton}
-                onPress={() => handleDeleteExercise(exerciseIndex)}
+                onPress={() => handleDeleteExercise({ exerciseIndex, routineId: routineId, exerciseId: exercise.exerciseId })}
               >
                 <Ionicons name="trash-outline" size={20} color="#E05252" />
               </TouchableOpacity>

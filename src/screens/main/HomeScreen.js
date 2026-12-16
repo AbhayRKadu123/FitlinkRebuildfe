@@ -178,7 +178,7 @@ export default function HomeScreen({ navigation }) {
           </Pressable>
         </View>
         {/* step counter card */}
-        
+
 
         {/* Today's workout status */}
         <View style={styles.statusCard}>
@@ -224,7 +224,7 @@ export default function HomeScreen({ navigation }) {
         </View>
 
         {/* step counter card */}
-      <StepCounterCard navigation={navigation} />
+        <StepCounterCard navigation={navigation} />
         {/* Weekly Activity */}
 
 

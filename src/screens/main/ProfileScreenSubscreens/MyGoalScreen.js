@@ -1,5 +1,5 @@
 
-import React, { useState } from 'react';
+// import React, { useState } from 'react';
 import {
     View,
     Text,
@@ -11,18 +11,27 @@ import {
     TextInput,
 } from 'react-native';
 import { Ionicons } from '@react-native-vector-icons/ionicons';
-
+import React, { useState, useEffect } from 'react';
+import API from '../../../api/api';
+import Toast from 'react-native-toast-message';
+// import RefreshControl from 'react-native/Libraries/Components/RefreshControl/RefreshControl';
 // import Ionicons from 'react-native-vector-icons/Ionicons';
-
+import {
+  // ScrollView,
+  RefreshControl,
+} from 'react-native';
 const MyGoalScreen = ({ navigation }) => {
 
+    const [refreshing, setRefreshing] = useState(false);
     const [goal, setGoal] = useState('Build Muscle');
     const [currentWeight, setCurrentWeight] = useState('68');
     const [targetWeight, setTargetWeight] = useState('72');
     const [weeklyGoal, setWeeklyGoal] = useState(5);
 
     const [isEditing, setIsEditing] = useState(false);
-
+    const [isSaving, setIsSaving] = useState(false);
+    const [originalGoals, setOriginalGoals] = useState(null);
+   
     const goalOptions = [
         {
             title: 'Lose Weight',
@@ -46,6 +55,67 @@ const MyGoalScreen = ({ navigation }) => {
         },
     ];
 
+    useEffect(() => {
+        fetchUserGoals();
+    }, []);
+
+    const fetchUserGoals = async () => {
+        try {
+            const response = await API.get('/userinfo/me');
+
+            const data = response.data.data;
+
+            if (data) {
+                setGoal(data.fitnessGoal);
+                setCurrentWeight(String(data.currentWeight));
+                setTargetWeight(String(data.targetWeight));
+                setWeeklyGoal(data.weeklyWorkoutGoal);
+
+                setOriginalGoals({
+                    goal: data.fitnessGoal,
+                    currentWeight: String(data.currentWeight),
+                    targetWeight: String(data.targetWeight),
+                    weeklyGoal: data.weeklyWorkoutGoal,
+                });
+            }
+        } catch (error) {
+            console.log(
+                'Fetch goals error:',
+                error.response?.data || error.message,
+            );
+
+            Toast.show({
+                type: 'error',
+                text1: 'Error',
+                text2:
+                    error.response?.data?.message ||
+                    'Unable to fetch your goals.',
+            });
+        }
+    };
+ const onRefresh = () => {
+        setRefreshing(true);
+               setIsEditing(false);
+
+        // fetchUserGoals
+        fetchUserGoals().finally(() => setRefreshing(false));
+    }
+    const handleEditToggle = () => {
+        if (isEditing) {
+            // Restore previously saved values when cancelling
+            if (originalGoals) {
+                setGoal(originalGoals.goal);
+                setCurrentWeight(originalGoals.currentWeight);
+                setTargetWeight(originalGoals.targetWeight);
+                setWeeklyGoal(originalGoals.weeklyGoal);
+            }
+
+            setIsEditing(false);
+        } else {
+            setIsEditing(true);
+        }
+    };
+
     const weightProgress = () => {
         const current = Number(currentWeight);
         const target = Number(targetWeight);
@@ -54,30 +124,85 @@ const MyGoalScreen = ({ navigation }) => {
             return 0;
         }
 
-        const progress = Math.abs(current - target);
-
-        // Dummy progress value for UI demonstration
-        return Math.min(progress / 10, 1);
+        return Math.min(Math.abs(current - target) / 10, 1);
     };
 
-    const handleSave = () => {
+    const handleSave = async () => {
         if (
-            !currentWeight ||
-            !targetWeight ||
+            !currentWeight.trim() ||
+            !targetWeight.trim() ||
+            !Number.isFinite(Number(currentWeight)) ||
+            !Number.isFinite(Number(targetWeight)) ||
             Number(currentWeight) <= 0 ||
             Number(targetWeight) <= 0
         ) {
-            Alert.alert('Invalid Weight', 'Please enter valid weight values.');
+            Toast.show({
+                type: 'error',
+                text1: 'Invalid Weight',
+                text2: 'Please enter valid weight values.',
+            });
             return;
         }
 
-        setIsEditing(false);
+        if (
+            !Number.isInteger(weeklyGoal) ||
+            weeklyGoal < 1 ||
+            weeklyGoal > 7
+        ) {
+            Toast.show({
+                type: 'error',
+                text1: 'Invalid Workout Goal',
+                text2: 'Weekly goal must be between 1 and 7.',
+            });
+            return;
+        }
 
-        Alert.alert(
-            'Goal Updated',
-            'Your fitness goal has been updated.'
-        );
+        try {
+            setIsSaving(true);
+
+            const payload = {
+                fitnessGoal: goal,
+                currentWeight: Number(currentWeight),
+                targetWeight: Number(targetWeight),
+                weeklyWorkoutGoal: weeklyGoal,
+            };
+
+            const response = await API.put('/userinfo/update', payload);
+
+            if (response.data.success) {
+                setOriginalGoals({
+                    goal,
+                    currentWeight,
+                    targetWeight,
+                    weeklyGoal,
+                });
+
+                setIsEditing(false);
+
+                Toast.show({
+                    type: 'success',
+                    text1: 'Goal Updated',
+                    text2: 'Your fitness goals have been saved successfully.',
+                });
+            }
+        } catch (error) {
+            console.log(
+                'Update goals error:',
+                error.response?.data || error.message,
+            );
+
+            Toast.show({
+                type: 'error',
+                text1: 'Update Failed',
+                text2:
+                    error.response?.data?.message ||
+                    'Unable to update your goals.',
+            });
+        } finally {
+            setIsSaving(false);
+        }
     };
+
 
     return (
         <View style={styles.container}>
@@ -105,7 +230,7 @@ const MyGoalScreen = ({ navigation }) => {
 
                 <TouchableOpacity
                     style={styles.headerAction}
-                    onPress={() => setIsEditing(!isEditing)}
+                    onPress={handleEditToggle}
                 >
                     <Ionicons
                         name={isEditing ? 'close-outline' : 'create-outline'}
@@ -118,6 +243,15 @@ const MyGoalScreen = ({ navigation }) => {
             <ScrollView
                 showsVerticalScrollIndicator={false}
                 contentContainerStyle={styles.scrollContent}
+                  refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+            colors={['#2563EB']}
+            progressBackgroundColor="#FFFFFF"
+            size="default"
+          />
+        }
             >
 
                 {/* Main Goal Card */}
@@ -404,6 +538,7 @@ const MyGoalScreen = ({ navigation }) => {
                         style={styles.saveButton}
                         onPress={handleSave}
                         activeOpacity={0.85}
+                        disabled={isSaving}
                     >
                         <Ionicons
                             name="checkmark-circle-outline"
@@ -412,7 +547,7 @@ const MyGoalScreen = ({ navigation }) => {
                         />
 
                         <Text style={styles.saveButtonText}>
-                            Save My Goals
+                            {isSaving ? 'Saving...' : 'Save My Goals'}
                         </Text>
                     </TouchableOpacity>
                 )}

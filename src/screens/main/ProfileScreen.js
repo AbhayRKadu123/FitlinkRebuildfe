@@ -17,9 +17,15 @@ import { removeData } from "../../storage/storage.js"
 import Toast from 'react-native-toast-message';
 import NotificationPage from './ProfileScreenSubscreens/NotificationPage.js';
 import DailyStepGoalModal from '../../components/DailyStepGoalModal.js';
+import {
+  // ScrollView,
+  RefreshControl,
+} from 'react-native';
 const ProfileScreen = ({ navigation }) => {
   const [showStepGoal, setShowStepGoal] = useState(false);
   const [Goal,setGoal] = useState(0);
+    const [refreshing, setRefreshing] = useState(false);
+  
   // Sample profile data for now
   const [user] = useState({
     name: 'Abhay Kadu',
@@ -101,6 +107,10 @@ const ProfileScreen = ({ navigation }) => {
       Alert.alert(title, `${title} functionality coming soon!`);
     }
   };
+  const onRefresh = () => {
+    setRefreshing(true);
+    fetchUserDetails().finally(() => setRefreshing(false));
+  } 
   useEffect(() => {
     fetchUserDetails()
 
@@ -155,6 +165,15 @@ const ProfileScreen = ({ navigation }) => {
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
+         refreshControl={
+                  <RefreshControl
+                    refreshing={refreshing}
+                    onRefresh={onRefresh}
+                    colors={['#2563EB']}
+                    progressBackgroundColor="#FFFFFF"
+                    size="default"
+                  />
+                }
       >
         {/* Profile Header */}
         <View style={styles.profileHeader}>

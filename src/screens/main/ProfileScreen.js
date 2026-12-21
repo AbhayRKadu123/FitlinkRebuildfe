@@ -21,11 +21,12 @@ import {
   // ScrollView,
   RefreshControl,
 } from 'react-native';
+import API from '../../api/api.js';
 const ProfileScreen = ({ navigation }) => {
   const [showStepGoal, setShowStepGoal] = useState(false);
-  const [Goal,setGoal] = useState(0);
-    const [refreshing, setRefreshing] = useState(false);
-  
+  const [Goal, setGoal] = useState(0);
+  const [refreshing, setRefreshing] = useState(false);
+
   // Sample profile data for now
   const [user] = useState({
     name: 'Abhay Kadu',
@@ -39,18 +40,29 @@ const ProfileScreen = ({ navigation }) => {
   });
   let [userdetail, setuserdetail] = useState(null)
 
+
   const handleEditProfile = () => {
     Alert.alert('Edit Profile', 'Edit profile functionality coming soon!');
   };
   useEffect(() => {
     setGoal(userdetail?.stepgoal || 10000); // Set the initial goal when userdetail changes
-  } , [userdetail]);
-
+  }, [userdetail]);
+// useEffect(() => {
+//     // const unsubscribe = navigation.addListener('focus', () => {
+//       fetchUserDetails();
+//     },[])
   const fetchUserDetails = async () => {
     try {
       const response = await GetUserDetail();
       setuserdetail(response.user)
+      const Response = await API.get('/userinfo/getweightstatistics');
 
+      if (Response.data.success) {
+        setuserdetail(prev => ({
+          ...prev,
+          ...Response.data.data
+        }));
+      }
       if (response.success) {
         console.log('User Details:', response.user);
       }
@@ -110,7 +122,7 @@ const ProfileScreen = ({ navigation }) => {
   const onRefresh = () => {
     setRefreshing(true);
     fetchUserDetails().finally(() => setRefreshing(false));
-  } 
+  }
   useEffect(() => {
     fetchUserDetails()
 
@@ -165,15 +177,15 @@ const ProfileScreen = ({ navigation }) => {
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
-         refreshControl={
-                  <RefreshControl
-                    refreshing={refreshing}
-                    onRefresh={onRefresh}
-                    colors={['#2563EB']}
-                    progressBackgroundColor="#FFFFFF"
-                    size="default"
-                  />
-                }
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+            colors={['#2563EB']}
+            progressBackgroundColor="#FFFFFF"
+            size="default"
+          />
+        }
       >
         {/* Profile Header */}
         <View style={styles.profileHeader}>
@@ -215,22 +227,22 @@ const ProfileScreen = ({ navigation }) => {
         <View style={styles.statsContainer}>
           <ProfileStat
             icon="barbell-outline"
-            value={user.workouts}
+            value={userdetail?.totalWorkouts ?? 0}
             label="Workouts"
             color="#246BFD"
           />
 
           <ProfileStat
             icon="trophy-outline"
-            value={user.totalReps}
+            value={`${userdetail?.totalReps ?? 0}`}
             label="Total Reps"
             color="#F5A623"
           />
 
           <ProfileStat
             icon="star-outline"
-            value={user.totalWeight}
-            label="Total Weight"
+            value={`${(userdetail?.totalWeightLifted ?? 0).toLocaleString('en-IN')} kg`}
+            label="Weight Lifted"
             color="#F5A623"
           />
         </View>

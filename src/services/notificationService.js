@@ -10,7 +10,10 @@ import {
 } from '@react-native-firebase/messaging';
 
 import { Alert } from 'react-native';
-
+import {
+  PermissionsAndroid,
+  Platform,
+} from 'react-native';
 const messagingInstance = getMessaging();
 
 // Request notification permission
@@ -24,14 +27,33 @@ import {
 export const listenForTokenRefresh = (callback) => {
   return onTokenRefresh(messagingInstance, callback);
 };
+// export const requestNotificationPermission = async () => {
+//   try {
+//     const authStatus = await requestPermission(messagingInstance);
+
+//     return (
+//       authStatus === AuthorizationStatus.AUTHORIZED ||
+//       authStatus === AuthorizationStatus.PROVISIONAL
+//     );
+//   } catch (error) {
+//     console.log('Notification permission error:', error);
+//     return false;
+//   }
+// };
 export const requestNotificationPermission = async () => {
   try {
-    const authStatus = await requestPermission(messagingInstance);
+    if (Platform.OS !== 'android' || Platform.Version < 33) {
+      return true;
+    }
 
-    return (
-      authStatus === AuthorizationStatus.AUTHORIZED ||
-      authStatus === AuthorizationStatus.PROVISIONAL
+    const permission = await PermissionsAndroid.request(
+      PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS,
     );
+
+    console.log('Notification permission result:', permission);
+
+    return permission === PermissionsAndroid.RESULTS.GRANTED;
+
   } catch (error) {
     console.log('Notification permission error:', error);
     return false;

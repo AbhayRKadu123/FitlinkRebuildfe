@@ -12,51 +12,103 @@ import Toast from 'react-native-toast-message';
 import {
   notificationListener,
   listenForTokenRefresh,
+  requestNotificationPermission
 } from './src/services/notificationService';
 
 import API from './src/api/api';
 import { getData } from './src/utils/storage'; // Adjust if your storage helper has a different path
 
 export default function App() {
-  useEffect(() => {
-    // Listen for incoming notifications
-    const unsubscribeNotification = notificationListener();
 
-    // Listen for FCM token changes
-    const unsubscribeTokenRefresh = listenForTokenRefresh(
-      async newToken => {
-        console.log('New FCM token:', newToken);
+useEffect(() => {
 
-        try {
-          const token = await getData('token');
+  // Ask notification permission when app loads
+  const askNotificationPermission = async () => {
+    const permissionGranted = await requestNotificationPermission();
 
-          // Only register token if user is logged in
-          if (token && newToken) {
-            await API.post('/notifications/register-token', {
-              fcmToken: newToken,
-            });
+    console.log('Notification permission granted:', permissionGranted);
+  };
 
-            console.log('Updated FCM token in backend');
-          }
-        } catch (error) {
-          console.log(
-            'FCM token update error:',
-            error.response?.data || error.message,
-          );
+  askNotificationPermission();
+
+  // Listen for incoming notifications
+  const unsubscribeNotification = notificationListener();
+
+  // Listen for FCM token changes
+  const unsubscribeTokenRefresh = listenForTokenRefresh(
+    async newToken => {
+      console.log('New FCM token:', newToken);
+
+      try {
+        const token = await getData('token');
+
+        // Only register token if user is logged in
+        if (token && newToken) {
+          await API.post('/notifications/register-token', {
+            fcmToken: newToken,
+          });
+
+          console.log('Updated FCM token in backend');
         }
-      },
-    );
-
-    return () => {
-      if (typeof unsubscribeNotification === 'function') {
-        unsubscribeNotification();
+      } catch (error) {
+        console.log(
+          'FCM token update error:',
+          error.response?.data || error.message,
+        );
       }
+    },
+  );
 
-      if (typeof unsubscribeTokenRefresh === 'function') {
-        unsubscribeTokenRefresh();
-      }
-    };
-  }, []);
+  return () => {
+    if (typeof unsubscribeNotification === 'function') {
+      unsubscribeNotification();
+    }
+
+    if (typeof unsubscribeTokenRefresh === 'function') {
+      unsubscribeTokenRefresh();
+    }
+  };
+}, []);
+
+  // useEffect(() => {
+  //   // Listen for incoming notifications
+  //   const unsubscribeNotification = notificationListener();
+
+  //   // Listen for FCM token changes
+  //   const unsubscribeTokenRefresh = listenForTokenRefresh(
+  //     async newToken => {
+  //       console.log('New FCM token:', newToken);
+
+  //       try {
+  //         const token = await getData('token');
+
+  //         // Only register token if user is logged in
+  //         if (token && newToken) {
+  //           await API.post('/notifications/register-token', {
+  //             fcmToken: newToken,
+  //           });
+
+  //           console.log('Updated FCM token in backend');
+  //         }
+  //       } catch (error) {
+  //         console.log(
+  //           'FCM token update error:',
+  //           error.response?.data || error.message,
+  //         );
+  //       }
+  //     },
+  //   );
+
+  //   return () => {
+  //     if (typeof unsubscribeNotification === 'function') {
+  //       unsubscribeNotification();
+  //     }
+
+  //     if (typeof unsubscribeTokenRefresh === 'function') {
+  //       unsubscribeTokenRefresh();
+  //     }
+  //   };
+  // }, []);
 
   return (
     <SafeAreaProvider>

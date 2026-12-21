@@ -133,6 +133,12 @@ const LogWorkoutScreen = ({ navigation, route }) => {
   }, [routineId]);
   const [notes, setNotes] = useState('');
   const [showExercise, setShowExercise] = useState(false); // Set to true if visible by default
+  const [imageurl, setimageurl] = useState(null)
+  const [desc, setdesc] = useState(null)
+  const [title, settitle] = useState(null)
+
+
+  const [vdourl, setvdourl] = useState(null)
 
   const [saving, setSaving] = useState(false);
   const [startTime, setStartTime] = useState(new Date());
@@ -352,6 +358,11 @@ const LogWorkoutScreen = ({ navigation, route }) => {
             exerciseDetails?.exerciseName ||
             'Exercise',
 
+          image: exerciseDetails?.image || '',
+          video: exerciseDetails?.video || '',
+          description: exerciseDetails?.description || '',
+          name: exerciseDetails?.name || exerciseDetails?.exerciseName || 'Exercise',
+
           muscleGroup:
             savedExercise?.muscleGroup ||
             exerciseDetails?.muscleGroup ||
@@ -558,44 +569,44 @@ const LogWorkoutScreen = ({ navigation, route }) => {
   // DELETE EXERCISE
   // --------------------------------------------------
 
- const handleDeleteExercise = ({ exerciseIndex, routineId, exerciseId }) => {
-  Alert.alert(
-    'Remove Exercise',
-    'Are you sure you want to remove this exercise?',
-    [
-      { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'Remove',
-        style: 'destructive',
-        onPress: async () => {
-          try {
-            const response = await API.put(
-              `/routines/${routineId}/exercises/${exerciseId}/delete`
-            );
-
-            if (response.data.success) {
-              setExercises(previous =>
-                previous.filter((_, index) => index !== exerciseIndex)
+  const handleDeleteExercise = ({ exerciseIndex, routineId, exerciseId }) => {
+    Alert.alert(
+      'Remove Exercise',
+      'Are you sure you want to remove this exercise?',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Remove',
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              const response = await API.put(
+                `/routines/${routineId}/exercises/${exerciseId}/delete`
               );
 
-              console.log('Exercise removed successfully');
-            }
-          } catch (error) {
-            console.log(
-              'Delete exercise error:',
-              error.response?.data || error.message
-            );
+              if (response.data.success) {
+                setExercises(previous =>
+                  previous.filter((_, index) => index !== exerciseIndex)
+                );
 
-            Alert.alert(
-              'Error',
-              error.response?.data?.message || 'Unable to remove exercise.'
-            );
-          }
+                console.log('Exercise removed successfully');
+              }
+            } catch (error) {
+              console.log(
+                'Delete exercise error:',
+                error.response?.data || error.message
+              );
+
+              Alert.alert(
+                'Error',
+                error.response?.data?.message || 'Unable to remove exercise.'
+              );
+            }
+          },
         },
-      },
-    ],
-  );
-};
+      ],
+    );
+  };
 
   // --------------------------------------------------
   // SAVE WORKOUT API
@@ -830,6 +841,7 @@ const LogWorkoutScreen = ({ navigation, route }) => {
             expanded: true,
           },
         ]);
+        await fetchWorkout();
 
         console.log('Exercise added:', response.data);
       }
@@ -883,15 +895,22 @@ const LogWorkoutScreen = ({ navigation, route }) => {
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar backgroundColor="#F7F9FE" barStyle="dark-content" />
-      <ExercisePreviewModal
+      {/* <ExercisePreviewModal
         visible={showExercise}
-        onClose={() => setShowExercise(false)}
+        onClose={() => { setShowExercise(false); setimageurl(null); setvdourl(null) }}
         name="Bench Press"
         description="Lie on a flat bench and lower the bar towards your chest."
-        imageUrl="https://res.cloudinary.com/kmhtx4jz/image/upload/q_auto/BenchPress.gif"
-        videoUrl="https://youtube.com/shorts/hWbUlkb5Ms4?si=HsXaqK-gHTWXQNFp"
+        imageUrl={imageurl || "https://res.cloudinary.com/kmhtx4jz/image/upload/q_auto/BenchPress.gif"}
+        videoUrl={vdourl || "https://youtube.com/shorts/hWbUlkb5Ms4?si=HsXaqK-gHTWXQNFp"}
+      /> */}
+  <ExercisePreviewModal
+        visible={showExercise}
+        onClose={() => { setShowExercise(false); setimageurl(null); setvdourl(null);setdesc(null);settitle("")}}
+        name={title }
+        description={desc || "Lie on a flat bench and lower the bar towards your chest."}
+        imageUrl={imageurl || null}
+        videoUrl={vdourl || null}
       />
-
       <ScrollView
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
@@ -1037,8 +1056,12 @@ const LogWorkoutScreen = ({ navigation, route }) => {
               <TouchableOpacity
                 style={styles.iconButton}
                 onPress={() => {
-                  setShowExercise((prev) => !prev);
                   sethistoryExerciseName(exercise.exerciseName);
+                  setimageurl(exercise.image || null);
+                  setdesc(exercise.description || null);
+                  settitle(exercise.name || null);
+                  setvdourl(exercise.video || null);
+                  setShowExercise(true);
                 }}
               >
                 <Ionicons

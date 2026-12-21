@@ -16,7 +16,10 @@ import { GetUserDetail } from "../../utils/GetUserDetail.js"
 import { removeData } from "../../storage/storage.js"
 import Toast from 'react-native-toast-message';
 import NotificationPage from './ProfileScreenSubscreens/NotificationPage.js';
+import DailyStepGoalModal from '../../components/DailyStepGoalModal.js';
 const ProfileScreen = ({ navigation }) => {
+  const [showStepGoal, setShowStepGoal] = useState(false);
+  const [Goal,setGoal] = useState(0);
   // Sample profile data for now
   const [user] = useState({
     name: 'Abhay Kadu',
@@ -33,6 +36,9 @@ const ProfileScreen = ({ navigation }) => {
   const handleEditProfile = () => {
     Alert.alert('Edit Profile', 'Edit profile functionality coming soon!');
   };
+  useEffect(() => {
+    setGoal(userdetail?.stepgoal || 10000); // Set the initial goal when userdetail changes
+  } , [userdetail]);
 
   const fetchUserDetails = async () => {
     try {
@@ -85,6 +91,9 @@ const ProfileScreen = ({ navigation }) => {
     else if (title == "MyGoalScreen") {
       navigation.navigate("MyGoalScreen")
     }
+    else if (title == "StepGoalScreen") {
+      setShowStepGoal(true)
+    }
 
     // MyGoalScreen
     // MyGoalScreen
@@ -132,6 +141,15 @@ const ProfileScreen = ({ navigation }) => {
       <StatusBar
         backgroundColor="#246BFD"
         barStyle="light-content"
+      />
+      <DailyStepGoalModal
+        visible={showStepGoal}
+        onClose={() => setShowStepGoal(false)}
+        // Goal={Goal}
+        onUpdate={(newGoal) => {
+          setGoal(parseInt(newGoal)); // Update the local state with the new goal
+          console.log('New daily step goal:', newGoal);
+        }}
       />
 
       <ScrollView
@@ -222,7 +240,7 @@ const ProfileScreen = ({ navigation }) => {
           <MenuItem
             icon="footsteps-outline"
             title="Daily Step Goal"
-            subtitle={`${10000} steps`}
+            subtitle={`${Goal || 10000} steps`}
             onPress={() => handleMenuPress('StepGoalScreen')}
           />
 

@@ -254,7 +254,7 @@ const ProfileScreen = ({ navigation }) => {
           <MenuItem
             icon="locate-outline"
             title="My Goals"
-            subtitle={user.goal}
+            subtitle={userdetail?.goal||"Build Strength"}
             onPress={() => handleMenuPress('MyGoalScreen')}
           />
 
@@ -263,7 +263,7 @@ const ProfileScreen = ({ navigation }) => {
           <MenuItem
             icon="nutrition-outline"
             title="Nutrition Profile"
-            subtitle={`${user.calories} • ${user.protein}`}
+            subtitle={`${userdetail?.nutritionProfile?.calories || 0} cal • ${userdetail?.nutritionProfile?.protein || 0}g Protein`}
             color="#20A66B"
             onPress={() => handleMenuPress('Nutritionprofile')}
           />
@@ -271,7 +271,7 @@ const ProfileScreen = ({ navigation }) => {
           <MenuItem
             icon="footsteps-outline"
             title="Daily Step Goal"
-            subtitle={`${Goal || 10000} steps`}
+            subtitle={`${userdetail?.stepGoal || 10000} steps`}
             onPress={() => handleMenuPress('StepGoalScreen')}
           />
 

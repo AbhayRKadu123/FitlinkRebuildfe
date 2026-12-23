@@ -16,6 +16,7 @@ import {
 } from './src/services/notificationService';
 
 import API from './src/api/api';
+import "./src/config/googleAuth"
 import { getData } from './src/utils/storage'; // Adjust if your storage helper has a different path
 
 export default function App() {

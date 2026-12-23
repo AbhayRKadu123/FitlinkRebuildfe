@@ -12,6 +12,7 @@ import { useEffect } from 'react';
 import { Ionicons } from '@react-native-vector-icons/ionicons';
 import { useState } from 'react';
 import StepCounterCard from '../../components/StepCounterCard';
+import NutritionSummaryCard from '../../components/NutritionSummaryCard';
 import {
   // ScrollView,
   RefreshControl,
@@ -179,7 +180,6 @@ export default function HomeScreen({ navigation }) {
         </View>
         {/* step counter card */}
 
-
         {/* Today's workout status */}
         <View style={styles.statusCard}>
           <View style={styles.statusTopRow}>
@@ -226,6 +226,7 @@ export default function HomeScreen({ navigation }) {
         {/* step counter card */}
         <StepCounterCard navigation={navigation} />
         {/* Weekly Activity */}
+<NutritionSummaryCard navigation={navigation} />
 
 
 

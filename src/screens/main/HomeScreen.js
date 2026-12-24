@@ -13,6 +13,8 @@ import { Ionicons } from '@react-native-vector-icons/ionicons';
 import { useState } from 'react';
 import StepCounterCard from '../../components/StepCounterCard';
 import NutritionSummaryCard from '../../components/NutritionSummaryCard';
+import {GetUserDetail} from '../../utils/GetUserDetail';
+// import API from '../../api/api'; // Adjust the import path as necessary
 import {
   // ScrollView,
   RefreshControl,
@@ -49,7 +51,65 @@ export default function HomeScreen({ navigation }) {
     totalDuration: 0,
     workouts: [],
   });
+  const [nutritionData, setNutritionData] = useState({
+    calorieGoal: 2200,
+    caloriesConsumed: 0,
+    caloriesLeft: 2200,
+    progress: 0,
+  });
+  const [totalcalconsumed, settotalcalconsumed] = useState(0);
+  const [userdetail, setuserdetail] = useState({});
 
+  const [nutritionLoading, setNutritionLoading] = useState(false);
+  const FetchUserNutritionData = async () => {
+    try {
+      setNutritionLoading(true);
+
+     
+          const userdataresponse = await GetUserDetail();
+           setuserdetail(userdataresponse.user)
+// response.data.dailyLog
+ const response = await API.get('/nutrition/foods/log/today');
+           settotalcalconsumed(response.data.dailyLog?.dailyTotals?.calories || 0)
+           
+      if (response.data.success) {
+        const dailyLog = response.data.dailyLog;
+
+        const caloriesConsumed =
+          dailyLog?.dailyTotals?.calories || 0;
+
+        const calorieGoal = 2200; // Temporary goal
+
+        const caloriesLeft = Math.max(
+          calorieGoal - caloriesConsumed,
+          0
+        );
+
+        const progress = Math.min(
+          (caloriesConsumed / calorieGoal) * 100,
+          100
+        );
+
+        setNutritionData({
+          calorieGoal,
+          caloriesConsumed,
+          caloriesLeft,
+          progress,
+        });
+      }
+
+    } catch (error) {
+      console.log(
+        'Fetch User Nutrition Error:',
+        error.response?.data || error.message
+      );
+    } finally {
+      setNutritionLoading(false);
+    }
+  };
+  useEffect(() => {
+    FetchUserNutritionData();
+  }, []);
   const fetchTodayActivity = async () => {
     try {
       const response = await API.get('/homepagedata/todays-activity');
@@ -73,6 +133,7 @@ export default function HomeScreen({ navigation }) {
     setRefreshing(true);
     fetchTodayActivity()
     fetchRecentWorkouts();
+    FetchUserNutritionData()
 
     try {
       // Call your API to reload screen data here
@@ -226,7 +287,7 @@ export default function HomeScreen({ navigation }) {
         {/* step counter card */}
         <StepCounterCard navigation={navigation} />
         {/* Weekly Activity */}
-<NutritionSummaryCard navigation={navigation} />
+        <NutritionSummaryCard userdetail={userdetail} nutritiondetail={totalcalconsumed} navigation={navigation} />
 
 
 

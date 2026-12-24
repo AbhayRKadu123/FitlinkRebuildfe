@@ -32,14 +32,29 @@ const Nutritionprofile = ({ navigation }) => {
     const [modalVisible, setModalVisible] = useState(false);
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
+    let [consumed, setConsumed] = useState({
+        calories: 0,
+
+
+        protein: 0,
+
+
+        carbs: 0,
+        fats: 0,
+
+
+        fiber
+            : 0,
+        sugar: 0
+    })
 
     // Dummy daily intake
-    const consumed = {
-        calories: 1450,
-        protein: 105,
-        carbs: 160,
-        fats: 42,
-    };
+    // const consumed = {
+    //     calories: 1450,
+    //     protein: 109,
+    //     carbs: 160,
+    //     fats: 42,
+    // };
     useEffect(() => {
         fetchNutritionProfile();
     }, []);
@@ -49,6 +64,11 @@ const Nutritionprofile = ({ navigation }) => {
             setLoading(true);
 
             const response = await API.get('/nutrition/profile');
+            const Response = await API.get('/nutrition/foods/log/today');
+            if(Response.data.success){
+            setConsumed(Response.data.dailyLog?.dailyTotals)
+
+            }
 
             if (response.data.success) {
                 setNutrition(response.data.nutritionProfile);

@@ -9,11 +9,11 @@ import {
 } from 'react-native';
 import { Ionicons } from '@react-native-vector-icons/ionicons';
 
-const NutritionSummaryCard = ({navigation}) => {
+const NutritionSummaryCard = ({ userdetail,nutritiondetail, navigation }) => {
 
     // Dummy data for now
-    const calorieGoal = 2200;
-    const caloriesConsumed = 1650;
+    const calorieGoal = userdetail?.nutritionProfile?.calories || 2200;
+    const caloriesConsumed = nutritiondetail || 0;
 
     const remaining = calorieGoal - caloriesConsumed;
     const progress = Math.min(caloriesConsumed / calorieGoal, 1);
@@ -30,88 +30,88 @@ const NutritionSummaryCard = ({navigation}) => {
 
     return (
         // <TouchableOpacity onPress={()=>{navigation.navigate('NutritionTracking');}}>
-        
+
         <View style={styles.Card}>
-<Pressable onPress={() => {
+            <Pressable onPress={() => {
                 // Navigate to detailed nutrition screen
                 // navigation.navigate('NutritionTracking');
                 navigation.navigate('NutritionTracking')
                 console.log('Navigate to detailed nutrition screen');
             }}>
-            {/* Header */}
-            <View style={styles.header}>
-                <View>
-                    <Text style={styles.title}>Today's Nutrition</Text>
-                    <Text style={styles.subtitle}>
-                        Your daily calorie overview
-                    </Text>
+                {/* Header */}
+                <View style={styles.header}>
+                    <View>
+                        <Text style={styles.title}>Today's Nutrition</Text>
+                        <Text style={styles.subtitle}>
+                            Your daily calorie overview
+                        </Text>
+                    </View>
+
+                    <View style={styles.iconBox}>
+                        <Ionicons
+                            name="flame-outline"
+                            size={23}
+                            color="#2563EB"
+                        />
+                    </View>
                 </View>
 
-                <View style={styles.iconBox}>
-                    <Ionicons
-                        name="flame-outline"
-                        size={23}
-                        color="#2563EB"
+                {/* Calorie Information */}
+                <View style={styles.calorieRow}>
+                    <View>
+                        <Text style={styles.consumedLabel}>
+                            Calories consumed
+                        </Text>
+
+                        <Text style={styles.consumedValue}>
+                            {caloriesConsumed.toLocaleString()}
+                            <Text style={styles.kcal}> kcal</Text>
+                        </Text>
+                    </View>
+
+                    <View style={styles.goalContainer}>
+                        <Text style={styles.goalLabel}>Daily Goal</Text>
+                        <Text style={styles.goalValue}>
+                            {calorieGoal.toLocaleString()} kcal
+                        </Text>
+                    </View>
+                </View>
+
+                {/* Progress Bar */}
+                <View style={styles.progressBackground}>
+                    <View
+                        style={[
+                            styles.progressFill,
+                            {
+                                width: `${progress * 100}%`,
+                                backgroundColor: isOverGoal
+                                    ? '#EF4444'
+                                    : '#2563EB',
+                            },
+                        ]}
                     />
                 </View>
-            </View>
 
-            {/* Calorie Information */}
-            <View style={styles.calorieRow}>
-                <View>
-                    <Text style={styles.consumedLabel}>
-                        Calories consumed
-                    </Text>
+                {/* Remaining Calories */}
+                <View style={styles.footer}>
+                    <View style={styles.statusContainer}>
+                        <Ionicons
+                            name={isOverGoal ? 'alert-circle' : 'checkmark-circle'}
+                            size={17}
+                            color={statusColor}
+                        />
+                        <Text style={[styles.statusText, { color: statusColor }]}>
+                            {status}
+                        </Text>
+                    </View>
 
-                    <Text style={styles.consumedValue}>
-                        {caloriesConsumed.toLocaleString()}
-                        <Text style={styles.kcal}> kcal</Text>
-                    </Text>
-                </View>
-
-                <View style={styles.goalContainer}>
-                    <Text style={styles.goalLabel}>Daily Goal</Text>
-                    <Text style={styles.goalValue}>
-                        {calorieGoal.toLocaleString()} kcal
-                    </Text>
-                </View>
-            </View>
-
-            {/* Progress Bar */}
-            <View style={styles.progressBackground}>
-                <View
-                    style={[
-                        styles.progressFill,
-                        {
-                            width: `${progress * 100}%`,
-                            backgroundColor: isOverGoal
-                                ? '#EF4444'
-                                : '#2563EB',
-                        },
-                    ]}
-                />
-            </View>
-
-            {/* Remaining Calories */}
-            <View style={styles.footer}>
-                <View style={styles.statusContainer}>
-                    <Ionicons
-                        name={isOverGoal ? 'alert-circle' : 'checkmark-circle'}
-                        size={17}
-                        color={statusColor}
-                    />
-                    <Text style={[styles.statusText, { color: statusColor }]}>
-                        {status}
+                    <Text style={styles.remainingText}>
+                        {isOverGoal
+                            ? `${Math.abs(remaining)} kcal over`
+                            : `${remaining.toLocaleString()} kcal left`}
                     </Text>
                 </View>
-
-                <Text style={styles.remainingText}>
-                    {isOverGoal
-                        ? `${Math.abs(remaining)} kcal over`
-                        : `${remaining.toLocaleString()} kcal left`}
-                </Text>
-            </View>
-</Pressable>
+            </Pressable>
 
         </View>
         // </TouchableOpacity>
@@ -120,7 +120,7 @@ const NutritionSummaryCard = ({navigation}) => {
 
 const styles = StyleSheet.create({
     Card: {
-          backgroundColor: '#FFFFFF',
+        backgroundColor: '#FFFFFF',
         borderRadius: 20,
         padding: 18,
         borderWidth: 1,

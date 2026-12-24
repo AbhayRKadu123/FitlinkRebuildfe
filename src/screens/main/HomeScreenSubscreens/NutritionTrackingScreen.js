@@ -726,25 +726,25 @@ const NutritionTrackingScreen = ({ navigation }) => {
                             <Text style={styles.saveButtonText}>Add to Food Log</Text>
                         </TouchableOpacity> */}
                         <TouchableOpacity
-    style={styles.saveButton}
-    onPress={handleAddFood}
-    disabled={saving}
->
-    {saving ? (
-        <ActivityIndicator color="#FFFFFF" />
-    ) : (
-        <>
-            <Ionicons
-                name="add-circle-outline"
-                size={20}
-                color="#FFFFFF"
-            />
-            <Text style={styles.saveButtonText}>
-                Add to Food Log
-            </Text>
-        </>
-    )}
-</TouchableOpacity>
+                            style={styles.saveButton}
+                            onPress={handleAddFood}
+                            disabled={saving}
+                        >
+                            {saving ? (
+                                <ActivityIndicator color="#FFFFFF" />
+                            ) : (
+                                <>
+                                    <Ionicons
+                                        name="add-circle-outline"
+                                        size={20}
+                                        color="#FFFFFF"
+                                    />
+                                    <Text style={styles.saveButtonText}>
+                                        Add to Food Log
+                                    </Text>
+                                </>
+                            )}
+                        </TouchableOpacity>
 
                     </View>
                 </View>

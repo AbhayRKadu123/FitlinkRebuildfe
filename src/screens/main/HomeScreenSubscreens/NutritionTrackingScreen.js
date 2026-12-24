@@ -1,5 +1,5 @@
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
     View,
     Text,
@@ -9,8 +9,9 @@ import {
     StyleSheet,
     StatusBar,
     Modal,
+    ActivityIndicator,
 } from 'react-native';
-
+import API from '../../../api/api';
 import { Ionicons } from '@react-native-vector-icons/ionicons';
 import Toast from 'react-native-toast-message';
 
@@ -18,56 +19,127 @@ const NutritionTrackingScreen = ({ navigation }) => {
 
     const calorieGoal = 2200;
 
+    const [searchResults, setSearchResults] = useState([]);
+    const [searchLoading, setSearchLoading] = useState(false);
+    const [showFoodResults, setShowFoodResults] = useState(false);
+
     const [foodModal, setFoodModal] = useState(false);
 
     const [foodName, setFoodName] = useState('');
+    const [selectedFoodId, setSelectedFoodId] = useState(null);
+
     const [quantity, setQuantity] = useState('');
-    const [unit, setUnit] = useState('g');
     const [mealType, setMealType] = useState('Breakfast');
 
-    const [foodLogs, setFoodLogs] = useState([
-        {
-            id: '1',
-            name: 'Boiled Eggs',
-            quantity: '2 pieces',
-            meal: 'Breakfast',
-            calories: 156,
-            protein: 12.6,
-            carbs: 1.2,
-            fats: 10.6,
-        },
-        {
-            id: '2',
-            name: 'Oats',
-            quantity: '80 g',
-            meal: 'Breakfast',
-            calories: 311,
-            protein: 13.5,
-            carbs: 53,
-            fats: 5.5,
-        },
-        {
-            id: '3',
-            name: 'Chicken Breast',
-            quantity: '150 g',
-            meal: 'Lunch',
-            calories: 248,
-            protein: 46,
-            carbs: 0,
-            fats: 5.4,
-        },
-        {
-            id: '4',
-            name: 'Cooked Rice',
-            quantity: '200 g',
-            meal: 'Lunch',
-            calories: 260,
-            protein: 4.8,
-            carbs: 56,
-            fats: 0.6,
-        },
-    ]);
+    const [foodLogs, setFoodLogs] = useState([]);
+    const [unit, setUnit] = useState('g');
 
+    const [loading, setLoading] = useState(true);
+    const [saving, setSaving] = useState(false);
+    useEffect(() => {
+        const query = foodName.trim();
+
+        if (!foodModal || query.length < 1) {
+            setSearchResults([]);
+            setSearchLoading(false);
+            return;
+        }
+
+        const timer = setTimeout(() => {
+            searchFoods(query);
+        }, 350);
+
+        return () => clearTimeout(timer);
+
+    }, [foodName, foodModal]);
+    const handleSelectFood = (food) => {
+        setFoodName(food.name);
+        setSelectedFoodId(food._id);
+
+        setSearchResults([]);
+        setShowFoodResults(false);
+    };
+    const fetchTodayNutrition = async () => {
+        try {
+            setLoading(true);
+
+            const response = await API.get('/nutrition/foods/log/today');
+
+            if (response.data.success && response.data.dailyLog) {
+                const meals = response.data.dailyLog.meals || [];
+
+                const formattedFoods = meals.flatMap(meal =>
+                    (meal.foods || []).map(food => ({
+                        id: food._id,
+                        name: food.foodName,
+                        quantity: `${food.quantity} g`,
+                        meal: meal.mealType,
+                        calories: food.nutrition.calories,
+                        protein: food.nutrition.protein,
+                        carbs: food.nutrition.carbs,
+                        fats: food.nutrition.fats,
+                    }))
+                );
+
+                setFoodLogs(formattedFoods);
+            } else {
+                setFoodLogs([]);
+            }
+
+        } catch (error) {
+            console.log(
+                'Fetch Nutrition Error:',
+                error.response?.data || error.message
+            );
+
+            Toast.show({
+                type: 'error',
+                text1: 'Failed to Load',
+                text2: "Unable to load today's food log.",
+            });
+
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    useEffect(() => {
+        fetchTodayNutrition();
+    }, []);
+    const searchFoods = async (query) => {
+        try {
+            setSearchLoading(true);
+
+            const response = await API.get('/nutrition/foods', {
+                params: {
+                    search: query.trim(),
+                },
+            });
+
+            if (response.data.success) {
+                setSearchResults(response.data.foods || []);
+            } else {
+                setSearchResults([]);
+            }
+
+        } catch (error) {
+            console.log(
+                'Food Search Error:',
+                error.response?.data || error.message
+            );
+
+            setSearchResults([]);
+
+            Toast.show({
+                type: 'error',
+                text1: 'Search Failed',
+                text2: 'Unable to search food items.',
+            });
+
+        } finally {
+            setSearchLoading(false);
+        }
+    };
     const totals = foodLogs.reduce(
         (acc, food) => ({
             calories: acc.calories + food.calories,
@@ -102,58 +174,153 @@ const NutritionTrackingScreen = ({ navigation }) => {
         };
     };
 
-    const handleAddFood = () => {
-        if (!foodName.trim()) {
+    const handleAddFood = async () => {
+        if (!selectedFoodId) {
             Toast.show({
                 type: 'error',
-                text1: 'Food Required',
-                text2: 'Please enter a food name.',
+                text1: 'Select Food',
+                text2: 'Please select a food from the search results.',
             });
             return;
         }
 
-        if (!quantity.trim() || !Number.isFinite(Number(quantity)) || Number(quantity) <= 0) {
+        if (
+            !quantity.trim() ||
+            !Number.isFinite(Number(quantity)) ||
+            Number(quantity) <= 0
+        ) {
             Toast.show({
                 type: 'error',
                 text1: 'Invalid Quantity',
-                text2: 'Please enter a valid quantity.',
+                text2: 'Please enter a valid quantity in grams.',
             });
             return;
         }
 
-        const nutrition = calculateDummyNutrition(quantity);
+        try {
+            setSaving(true);
 
-        const newFood = {
-            id: Date.now().toString(),
-            name: foodName.trim(),
-            quantity: `${quantity} ${unit}`,
-            meal: mealType,
-            ...nutrition,
-        };
+            const response = await API.post('/nutrition/foods/log', {
+                foodId: selectedFoodId,
+                quantity: Number(quantity),
+                mealType,
+            });
 
-        setFoodLogs(prev => [...prev, newFood]);
+            if (response.data.success) {
+                await fetchTodayNutrition();
 
-        setFoodName('');
-        setQuantity('');
-        setUnit('g');
-        setMealType('Breakfast');
-        setFoodModal(false);
+                setFoodName('');
+                setSelectedFoodId(null);
+                setQuantity('');
+                setMealType('Breakfast');
+                setSearchResults([]);
+                setFoodModal(false);
 
-        Toast.show({
-            type: 'success',
-            text1: 'Food Added',
-            text2: 'Food added to your daily nutrition log.',
-        });
+                Toast.show({
+                    type: 'success',
+                    text1: 'Food Added',
+                    text2: 'Food added to your daily nutrition log.',
+                });
+            }
+
+        } catch (error) {
+            console.log(
+                'Add Food Error:',
+                error.response?.data || error.message
+            );
+
+            Toast.show({
+                type: 'error',
+                text1: 'Failed to Add Food',
+                text2: error.response?.data?.message || 'Something went wrong.',
+            });
+
+        } finally {
+            setSaving(false);
+        }
     };
 
-    const handleDeleteFood = (id) => {
-        setFoodLogs(prev => prev.filter(food => food.id !== id));
+    // const handleAddFood = () => {
+    //     if (!foodName.trim()) {
+    //         Toast.show({
+    //             type: 'error',
+    //             text1: 'Food Required',
+    //             text2: 'Please enter a food name.',
+    //         });
+    //         return;
+    //     }
 
-        Toast.show({
-            type: 'success',
-            text1: 'Food Removed',
-            text2: 'Food removed from your log.',
-        });
+    //     if (!quantity.trim() || !Number.isFinite(Number(quantity)) || Number(quantity) <= 0) {
+    //         Toast.show({
+    //             type: 'error',
+    //             text1: 'Invalid Quantity',
+    //             text2: 'Please enter a valid quantity.',
+    //         });
+    //         return;
+    //     }
+
+    //     const nutrition = calculateDummyNutrition(quantity);
+
+    //     const newFood = {
+    //         id: Date.now().toString(),
+    //         name: foodName.trim(),
+    //         quantity: `${quantity} ${unit}`,
+    //         meal: mealType,
+    //         ...nutrition,
+    //     };
+
+    //     setFoodLogs(prev => [...prev, newFood]);
+
+    //     setFoodName('');
+    //     setQuantity('');
+    //     setUnit('g');
+    //     setMealType('Breakfast');
+    //     setFoodModal(false);
+
+    //     Toast.show({
+    //         type: 'success',
+    //         text1: 'Food Added',
+    //         text2: 'Food added to your daily nutrition log.',
+    //     });
+    // };
+
+    // const handleDeleteFood = (id) => {
+    //     setFoodLogs(prev => prev.filter(food => food.id !== id));
+
+    //     Toast.show({
+    //         type: 'success',
+    //         text1: 'Food Removed',
+    //         text2: 'Food removed from your log.',
+    //     });
+    // };
+    const handleDeleteFood = async (id) => {
+        try {
+            const response = await API.delete(
+                `/nutrition/foods/log/${id}`
+            );
+
+            if (response.data.success) {
+                await fetchTodayNutrition();
+
+                Toast.show({
+                    type: 'success',
+                    text1: 'Food Removed',
+                    text2: 'Food removed from your daily log.',
+                });
+            }
+
+        } catch (error) {
+            console.log(
+                'Delete Food Error:',
+                error.response?.data || error.message
+            );
+
+            Toast.show({
+                type: 'error',
+                text1: 'Delete Failed',
+                text2: error.response?.data?.message || 'Unable to delete food.',
+            });
+        }
     };
 
     const renderMacro = (label, consumed, goal, color, icon) => {
@@ -407,20 +574,100 @@ const NutritionTrackingScreen = ({ navigation }) => {
                         </View>
 
                         <Text style={styles.inputLabel}>Food Name</Text>
-                        <TextInput
-                            style={styles.input}
-                            placeholder="e.g. Chicken, Rice, Eggs"
-                            placeholderTextColor="#9CA3AF"
-                            value={foodName}
-                            onChangeText={setFoodName}
-                        />
 
-                        <Text style={styles.inputLabel}>Quantity</Text>
+                        <View style={styles.foodSearchContainer}>
+                            <View style={styles.foodSearchInputWrapper}>
+                                <Ionicons
+                                    name="search-outline"
+                                    size={19}
+                                    color="#94A3B8"
+                                />
+
+                                <TextInput
+                                    style={styles.foodSearchInput}
+                                    placeholder="Search food, e.g. soy, paneer, rice"
+                                    placeholderTextColor="#9CA3AF"
+                                    value={foodName}
+                                    onChangeText={(value) => {
+                                        setFoodName(value);
+                                        setSelectedFoodId(null);
+                                        setShowFoodResults(true);
+                                    }}
+                                    onFocus={() => setShowFoodResults(true)}
+                                    autoCorrect={false}
+                                />
+
+                                {searchLoading && (
+                                    <ActivityIndicator size="small" color="#2563EB" />
+                                )}
+
+                                {!!foodName && (
+                                    <TouchableOpacity
+                                        onPress={() => {
+                                            setFoodName('');
+                                            setSearchResults([]);
+                                            setShowFoodResults(false);
+                                        }}
+                                    >
+                                        <Ionicons
+                                            name="close-circle"
+                                            size={19}
+                                            color="#94A3B8"
+                                        />
+                                    </TouchableOpacity>
+                                )}
+                            </View>
+
+                            {showFoodResults && foodName.trim().length > 0 && (
+                                <View style={styles.searchResultsContainer}>
+                                    {searchResults.length > 0 ? (
+                                        searchResults.map((food) => (
+                                            <TouchableOpacity
+                                                key={food._id}
+                                                style={styles.searchResultItem}
+                                                onPress={() => handleSelectFood(food)}
+                                                activeOpacity={0.7}
+                                            >
+                                                <View style={styles.searchResultIcon}>
+                                                    <Ionicons
+                                                        name="restaurant-outline"
+                                                        size={18}
+                                                        color="#2563EB"
+                                                    />
+                                                </View>
+
+                                                <View style={{ flex: 1 }}>
+                                                    <Text style={styles.searchResultName}>
+                                                        {food.name}
+                                                    </Text>
+
+                                                    <Text style={styles.searchResultCategory}>
+                                                        {food.category} • {food.foodType}
+                                                    </Text>
+                                                </View>
+
+                                                <Ionicons
+                                                    name="chevron-forward"
+                                                    size={17}
+                                                    color="#94A3B8"
+                                                />
+                                            </TouchableOpacity>
+                                        ))
+                                    ) : !searchLoading ? (
+                                        <Text style={styles.noSearchResults}>
+                                            No matching food found.
+                                        </Text>
+                                    ) : null}
+                                </View>
+                            )}
+                        </View>
+
+                        <Text style={styles.inputLabel}>Quantity (grams)</Text>
 
                         <View style={styles.quantityRow}>
                             <TextInput
                                 style={[styles.input, styles.quantityInput]}
-                                placeholder="Enter quantity"
+                                placeholder="Enter quantity in grams"
                                 placeholderTextColor="#9CA3AF"
                                 keyboardType="decimal-pad"
                                 value={quantity}
@@ -428,25 +675,11 @@ const NutritionTrackingScreen = ({ navigation }) => {
                             />
 
                             <View style={styles.unitContainer}>
-                                {units.map(item => (
-                                    <TouchableOpacity
-                                        key={item}
-                                        onPress={() => setUnit(item)}
-                                        style={[
-                                            styles.unitButton,
-                                            unit === item && styles.selectedUnit,
-                                        ]}
-                                    >
-                                        <Text
-                                            style={[
-                                                styles.unitText,
-                                                unit === item && styles.selectedUnitText,
-                                            ]}
-                                        >
-                                            {item}
-                                        </Text>
-                                    </TouchableOpacity>
-                                ))}
+                                <View style={[styles.unitButton, styles.selectedUnit]}>
+                                    <Text style={[styles.unitText, styles.selectedUnitText]}>
+                                        g
+                                    </Text>
+                                </View>
                             </View>
                         </View>
 
@@ -481,18 +714,37 @@ const NutritionTrackingScreen = ({ navigation }) => {
                                 color="#2563EB"
                             />
                             <Text style={styles.dummyNoticeText}>
-                                Dummy nutrition values will be generated for now.
-                                AI integration will be added later.
+                                Nutrition values are calculated automatically using our food database.
                             </Text>
                         </View>
 
-                        <TouchableOpacity
+                        {/* <TouchableOpacity
                             style={styles.saveButton}
                             onPress={handleAddFood}
                         >
                             <Ionicons name="add-circle-outline" size={20} color="#FFFFFF" />
                             <Text style={styles.saveButtonText}>Add to Food Log</Text>
-                        </TouchableOpacity>
+                        </TouchableOpacity> */}
+                        <TouchableOpacity
+    style={styles.saveButton}
+    onPress={handleAddFood}
+    disabled={saving}
+>
+    {saving ? (
+        <ActivityIndicator color="#FFFFFF" />
+    ) : (
+        <>
+            <Ionicons
+                name="add-circle-outline"
+                size={20}
+                color="#FFFFFF"
+            />
+            <Text style={styles.saveButtonText}>
+                Add to Food Log
+            </Text>
+        </>
+    )}
+</TouchableOpacity>
 
                     </View>
                 </View>
@@ -716,6 +968,77 @@ const styles = StyleSheet.create({
         color: '#FFFFFF',
         fontSize: 12,
         fontWeight: '700',
+    },
+    foodSearchContainer: {
+        position: 'relative',
+        zIndex: 10,
+    },
+
+    foodSearchInputWrapper: {
+        height: 48,
+        flexDirection: 'row',
+        alignItems: 'center',
+        borderWidth: 1,
+        borderColor: '#E2E8F0',
+        borderRadius: 12,
+        paddingHorizontal: 13,
+        backgroundColor: '#FFFFFF',
+        gap: 10,
+    },
+
+    foodSearchInput: {
+        flex: 1,
+        fontSize: 13,
+        color: '#172033',
+        paddingVertical: 0,
+    },
+
+    searchResultsContainer: {
+        backgroundColor: '#FFFFFF',
+        borderWidth: 1,
+        borderColor: '#E2E8F0',
+        borderRadius: 12,
+        marginTop: 5,
+        maxHeight: 220,
+        overflow: 'hidden',
+    },
+
+    searchResultItem: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        paddingHorizontal: 12,
+        paddingVertical: 12,
+        borderBottomWidth: 1,
+        borderBottomColor: '#F1F5F9',
+        gap: 10,
+    },
+
+    searchResultIcon: {
+        width: 34,
+        height: 34,
+        borderRadius: 10,
+        backgroundColor: '#EFF6FF',
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+
+    searchResultName: {
+        fontSize: 13,
+        fontWeight: '700',
+        color: '#172033',
+    },
+
+    searchResultCategory: {
+        fontSize: 11,
+        color: '#94A3B8',
+        marginTop: 3,
+    },
+
+    noSearchResults: {
+        padding: 15,
+        fontSize: 12,
+        color: '#94A3B8',
+        textAlign: 'center',
     },
 
     mealSection: {

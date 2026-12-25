@@ -47,10 +47,10 @@ const ProfileScreen = ({ navigation }) => {
   useEffect(() => {
     setGoal(userdetail?.stepgoal || 10000); // Set the initial goal when userdetail changes
   }, [userdetail]);
-// useEffect(() => {
-//     // const unsubscribe = navigation.addListener('focus', () => {
-//       fetchUserDetails();
-//     },[])
+  // useEffect(() => {
+  //     // const unsubscribe = navigation.addListener('focus', () => {
+  //       fetchUserDetails();
+  //     },[])
   const fetchUserDetails = async () => {
     try {
       const response = await GetUserDetail();
@@ -254,7 +254,7 @@ const ProfileScreen = ({ navigation }) => {
           <MenuItem
             icon="locate-outline"
             title="My Goals"
-            subtitle={userdetail?.goal||"Build Strength"}
+            subtitle={userdetail?.goal || "Build Strength"}
             onPress={() => handleMenuPress('MyGoalScreen')}
           />
 

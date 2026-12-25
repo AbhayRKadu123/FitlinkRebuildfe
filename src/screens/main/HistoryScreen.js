@@ -112,25 +112,25 @@ const HistoryScreen = ({ navigation }) => {
     fetchWorkoutHistory();
   }, [selectedFilter]);
   const handleDeleteExercise = async (exerciseId) => {
-  try {
-    const response = await API.delete(`/routines/history/${exerciseId}`);
+    try {
+      const response = await API.delete(`/routines/history/${exerciseId}`);
 
-    if (response.data.success) {
-      setWorkouts((prev) =>
-        prev.filter(
-          (ele) => String(ele._id) !== String(exerciseId)
-        )
+      if (response.data.success) {
+        setWorkouts((prev) =>
+          prev.filter(
+            (ele) => String(ele._id) !== String(exerciseId)
+          )
+        );
+
+        console.log("Workout deleted successfully");
+      }
+    } catch (error) {
+      console.log(
+        "Delete workout error:",
+        error.response?.data || error.message
       );
-
-      console.log("Workout deleted successfully");
     }
-  } catch (error) {
-    console.log(
-      "Delete workout error:",
-      error.response?.data || error.message
-    );
-  }
-};
+  };
 
 
   const handleWorkoutPress = (workout) => {
@@ -155,7 +155,7 @@ const HistoryScreen = ({ navigation }) => {
         {/* Header */}
         <View style={styles.header}>
           <View>
-            <Text style={styles.title}>Workout History</Text>
+            <Text style={styles.title}>History</Text>
             <Text style={styles.subtitle}>
               Track your progress over time
             </Text>
@@ -283,6 +283,39 @@ const HistoryScreen = ({ navigation }) => {
             </View>
           </View>
         </View>
+        <TouchableOpacity
+          style={styles.historyCard}
+          activeOpacity={0.85}
+          onPress={() => navigation.navigate('DietHistoryScreen')}
+        >
+          <View style={styles.historyIconContainer}>
+            <Ionicons
+              name="stats-chart"
+              size={25}
+              color="#2563EB"
+            />
+          </View>
+
+          <View style={styles.historyContent}>
+            <Text style={styles.historyTitle}>
+              Diet History & Analytics
+            </Text>
+
+            <Text style={styles.historySubtitle}>
+              Track your calories, macros and weekly progress.
+            </Text>
+
+            <Text style={styles.historyLink}>
+              View History →
+            </Text>
+          </View>
+
+          <Ionicons
+            name="chevron-forward"
+            size={22}
+            color="#2563EB"
+          />
+        </TouchableOpacity>
 
         {/* Recent Workouts */}
         <View style={styles.recentHeader}>
@@ -660,5 +693,52 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     marginLeft: 8,
+  },
+  // diet history card 
+  historyCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#FFFFFF',
+    borderRadius: 18,
+    padding: 16,
+    // marginHorizontal: 20,
+    marginBottom: 25,
+    borderWidth: 1,
+    // width:"95%",
+    borderColor: '#E8EDF5',
+  },
+
+  historyIconContainer: {
+    width: 52,
+    height: 52,
+    borderRadius: 15,
+    backgroundColor: '#EAF2FF',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 14,
+  },
+
+  historyContent: {
+    flex: 1,
+  },
+
+  historyTitle: {
+    fontSize: 15,
+    fontWeight: '700',
+    color: '#172343',
+  },
+
+  historySubtitle: {
+    fontSize: 11,
+    color: '#64748B',
+    marginTop: 5,
+    lineHeight: 16,
+  },
+
+  historyLink: {
+    fontSize: 12,
+    color: '#2563EB',
+    fontWeight: '700',
+    marginTop: 8,
   },
 });

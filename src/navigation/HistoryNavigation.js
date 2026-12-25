@@ -4,7 +4,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 import HistoryScreen from "../screens/main/HistoryScreen.js"
 import HistoryWorkoutScreen from "../screens/main/WorkoutScreenSubScreen/HistoryWorkoutScreen.js"
-
+import DietHistoryScreen from "../screens/main/HistoryScreensubscreen/DietHistoryScreen.js"
 const Stack = createNativeStackNavigator();
 
 export default function HistoryNavigation() {
@@ -19,11 +19,17 @@ export default function HistoryNavigation() {
         name="History"
         component={HistoryScreen}
       />
+      {/* HistoryWorkoutScreen */}
+
        <Stack.Screen
         name="HistoryWorkoutScreen"
         component={HistoryWorkoutScreen}
       />
-      {/* HistoryWorkoutScreen */}
+       {/* DietHistoryScreen */}
+          <Stack.Screen
+        name="DietHistoryScreen"
+        component={DietHistoryScreen}
+      />
     </Stack.Navigator>
   );
 }

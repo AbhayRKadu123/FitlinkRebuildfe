@@ -32,21 +32,14 @@ const Nutritionprofile = ({ navigation }) => {
     const [modalVisible, setModalVisible] = useState(false);
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
-    let [consumed, setConsumed] = useState({
-        calories: 0,
-
-
-        protein: 0,
-
-
-        carbs: 0,
-        fats: 0,
-
-
-        fiber
-            : 0,
-        sugar: 0
-    })
+   const [consumed, setConsumed] = useState({
+    calories: 0,
+    protein: 0,
+    carbs: 0,
+    fats: 0,
+    fiber: 0,
+    sugar: 0,
+});
 
     // Dummy daily intake
     // const consumed = {
@@ -65,8 +58,9 @@ const Nutritionprofile = ({ navigation }) => {
 
             const response = await API.get('/nutrition/profile');
             const Response = await API.get('/nutrition/foods/log/today');
-            if(Response.data.success){
-            setConsumed(Response.data.dailyLog?.dailyTotals)
+            // Alert.alert(Response.data.dailyLog?.dailyTotals)
+            if(Response.data.success && Response.data.dailyLog?.dailyTotals){
+            setConsumed((prev)=>{return{...prev,...Response.data.dailyLog?.dailyTotals}})
 
             }
 
@@ -484,8 +478,8 @@ const Nutritionprofile = ({ navigation }) => {
                                 styles.calorieProgressFill,
                                 {
                                     width: `${getProgress(
-                                        consumed.calories,
-                                        nutrition.calories
+                                        consumed?.calories||0,
+                                        nutrition?.calories||0
                                     ) * 100}%`,
                                 },
                             ]}
@@ -494,11 +488,11 @@ const Nutritionprofile = ({ navigation }) => {
 
                     <View style={styles.calorieBottomRow}>
                         <Text style={styles.calorieBottomText}>
-                            {consumed.calories} kcal consumed
+                            {consumed?.calories||0} kcal consumed
                         </Text>
 
                         <Text style={styles.calorieBottomText}>
-                            {nutrition.calories - consumed.calories} kcal left
+                            {nutrition?.calories - consumed?.calories||0} kcal left
                         </Text>
                     </View>
                 </View>
@@ -517,8 +511,8 @@ const Nutritionprofile = ({ navigation }) => {
                 <View style={styles.card}>
                     <NutritionBar
                         title="Protein"
-                        current={consumed.protein}
-                        target={nutrition.protein}
+                        current={consumed?.protein||0}
+                        target={nutrition?.protein||0}
                         unit="g"
                         color="#2563EB"
                         icon="barbell-outline"
@@ -528,8 +522,8 @@ const Nutritionprofile = ({ navigation }) => {
 
                     <NutritionBar
                         title="Carbohydrates"
-                        current={consumed.carbs}
-                        target={nutrition.carbs}
+                        current={consumed?.carbs}
+                        target={nutrition?.carbs}
                         unit="g"
                         color="#F59E0B"
                         icon="flash-outline"
@@ -539,8 +533,8 @@ const Nutritionprofile = ({ navigation }) => {
 
                     <NutritionBar
                         title="Fats"
-                        current={consumed.fats}
-                        target={nutrition.fats}
+                        current={consumed?.fats}
+                        target={nutrition?.fats}
                         unit="g"
                         color="#10B981"
                         icon="water-outline"

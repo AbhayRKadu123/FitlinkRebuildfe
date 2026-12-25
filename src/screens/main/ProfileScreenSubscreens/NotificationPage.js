@@ -1,5 +1,5 @@
+import React, { useState, useEffect, useCallback } from 'react';
 
-import React, { useState } from 'react';
 import {
   View,
   Text,
@@ -8,7 +8,12 @@ import {
   TouchableOpacity,
   SafeAreaView,
   Alert,
+  RefreshControl,
+  ActivityIndicator,
 } from 'react-native';
+
+
+import API from '../../../api/api';
 
 // import Ionicons from 'react-native-vector-icons/Ionicons';
 import { Ionicons } from '@react-native-vector-icons/ionicons';
@@ -70,97 +75,248 @@ const initialNotifications = [
   },
 ];
 
-export default function NotificationPage({ navigation }) {
-  const [notifications, setNotifications] = useState(
-    initialNotifications
-  );
 
+export default function NotificationPage({ navigation }) {
+  const [notifications, setNotifications] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+
+  // Fetch notifications from backend
+  const fetchNotifications = useCallback(async (isRefresh = false) => {
+    try {
+      if (isRefresh) {
+        setRefreshing(true);
+      } else {
+        setLoading(true);
+      }
+
+      const response = await API.get('/notifications');
+
+      if (response.data.success) {
+        setNotifications(response.data.notifications || []);
+      }
+
+    } catch (error) {
+      console.log(
+        'Fetch notifications error:',
+        error.response?.data || error.message
+      );
+
+      Alert.alert(
+        'Error',
+        'Unable to fetch notifications. Please try again.'
+      );
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchNotifications();
+  }, [fetchNotifications]);
+
+  // Unread notification count
   const unreadCount = notifications.filter(
-    item => item.unread
+    item => !item.isRead
   ).length;
 
-  const markAllAsRead = () => {
-    setNotifications(prev =>
-      prev.map(item => ({ ...item, unread: false }))
-    );
+  // Mark all notifications as read
+  const markAllAsRead = async () => {
+    try {
+      await API.patch('/notifications/read-all');
+
+      setNotifications(prev =>
+        prev.map(item => ({
+          ...item,
+          isRead: true,
+        }))
+      );
+
+    } catch (error) {
+      console.log('Mark all read error:', error.response?.data || error.message);
+      Alert.alert('Error', 'Unable to mark notifications as read.');
+    }
   };
 
-  const markAsRead = (id) => {
-    setNotifications(prev =>
-      prev.map(item =>
-        item.id === id ? { ...item, unread: false } : item
-      )
-    );
+  // Mark one notification as read
+  const markAsRead = async (id) => {
+    const selected = notifications.find(item => item._id === id);
+
+    if (!selected || selected.isRead) return;
+
+    try {
+      await API.patch(`/notifications/${id}/read`);
+
+      setNotifications(prev =>
+        prev.map(item =>
+          item._id === id
+            ? { ...item, isRead: true }
+            : item
+        )
+      );
+
+    } catch (error) {
+      console.log('Mark read error:', error.response?.data || error.message);
+      Alert.alert('Error', 'Unable to update notification.');
+    }
   };
 
-  const deleteNotification = (id) => {
-    setNotifications(prev =>
-      prev.filter(item => item.id !== id)
-    );
+  // Delete notification
+  const deleteNotification = async (id) => {
+    try {
+      await API.delete(`/notifications/${id}`);
+
+      setNotifications(prev =>
+        prev.filter(item => item._id !== id)
+      );
+
+    } catch (error) {
+      console.log('Delete notification error:', error.response?.data || error.message);
+      Alert.alert('Error', 'Unable to delete notification.');
+    }
   };
 
-  const renderNotification = (item) => (
-    <TouchableOpacity
-      key={item.id}
-      activeOpacity={0.8}
-      style={[
-        styles.notificationCard,
-        item.unread && styles.unreadCard,
-      ]}
-      onPress={() => markAsRead(item.id)}
-    >
-      <View
+  // Notification icon and colors based on type
+  const getNotificationStyle = (type) => {
+    const stylesByType = {
+      workout: {
+        icon: 'checkmark-circle',
+        color: '#16A34A',
+        background: '#DCFCE7',
+      },
+      goal: {
+        icon: 'trophy',
+        color: '#D97706',
+        background: '#FEF3C7',
+      },
+      reminder: {
+        icon: 'alarm',
+        color: '#2563EB',
+        background: '#DBEAFE',
+      },
+      achievement: {
+        icon: 'barbell',
+        color: '#9333EA',
+        background: '#F3E8FF',
+      },
+      nutrition: {
+        icon: 'nutrition',
+        color: '#16A34A',
+        background: '#DCFCE7',
+      },
+      general: {
+        icon: 'notifications',
+        color: '#2563EB',
+        background: '#DBEAFE',
+      },
+    };
+
+    return stylesByType[type] || stylesByType.general;
+  };
+
+  // Format notification time
+  const formatNotificationTime = (createdAt) => {
+    if (!createdAt) return '';
+
+    const date = new Date(createdAt);
+
+    if (Number.isNaN(date.getTime())) return '';
+
+    const now = new Date();
+    const diff = Math.max(0, now.getTime() - date.getTime());
+
+    const minutes = Math.floor(diff / 60000);
+    const hours = Math.floor(diff / 3600000);
+    const days = Math.floor(diff / 86400000);
+
+    if (minutes < 1) return 'Just now';
+    if (minutes < 60) return `${minutes} minutes ago`;
+    if (hours < 24) return `${hours} hours ago`;
+    if (days === 1) return 'Yesterday';
+    if (days < 7) return `${days} days ago`;
+
+    return date.toLocaleDateString('en-IN', {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+    });
+  };
+
+  // Render notification card
+  const renderNotification = (item) => {
+    const notificationStyle = getNotificationStyle(item.type);
+    const isUnread = !item.isRead;
+
+    return (
+      <TouchableOpacity
+        key={item._id}
+        activeOpacity={0.8}
         style={[
-          styles.notificationIcon,
-          { backgroundColor: item.background },
+          styles.notificationCard,
+          isUnread && styles.unreadCard,
         ]}
+        onPress={() => markAsRead(item._id)}
       >
-        <Ionicons
-          name={item.icon}
-          size={23}
-          color={item.color}
-        />
-      </View>
-
-      <View style={styles.notificationInfo}>
-        <View style={styles.titleRow}>
-          <Text style={styles.notificationTitle}>
-            {item.title}
-          </Text>
-
-          {item.unread && <View style={styles.unreadDot} />}
+        <View
+          style={[
+            styles.notificationIcon,
+            { backgroundColor: notificationStyle.background },
+          ]}
+        >
+          <Ionicons
+            name={notificationStyle.icon}
+            size={23}
+            color={notificationStyle.color}
+          />
         </View>
 
-        <Text style={styles.notificationMessage}>
-          {item.message}
-        </Text>
+        <View style={styles.notificationInfo}>
+          <View style={styles.titleRow}>
+            <Text style={styles.notificationTitle}>
+              {item.title}
+            </Text>
 
-        <Text style={styles.notificationTime}>
-          {item.time}
-        </Text>
-      </View>
+            {isUnread && <View style={styles.unreadDot} />}
+          </View>
 
-      <TouchableOpacity
-        style={styles.deleteButton}
-        onPress={() => deleteNotification(item.id)}
-      >
-        <Ionicons
-          name="close"
-          size={19}
-          color="#94A3B8"
-        />
+          <Text style={styles.notificationMessage}>
+            {item.message}
+          </Text>
+
+          <Text style={styles.notificationTime}>
+            {formatNotificationTime(item.createdAt)}
+          </Text>
+        </View>
+
+        <TouchableOpacity
+          style={styles.deleteButton}
+          onPress={() => deleteNotification(item._id)}
+        >
+          <Ionicons
+            name="close"
+            size={19}
+            color="#94A3B8"
+          />
+        </TouchableOpacity>
       </TouchableOpacity>
-    </TouchableOpacity>
-  );
+    );
+  };
 
-  const todayNotifications = notifications.filter(
-    item => item.section === 'Today'
-  );
+  // Separate today's notifications from earlier ones
+  const todayNotifications = notifications.filter(item => {
+    if (!item.createdAt) return false;
 
-  const earlierNotifications = notifications.filter(
-    item => item.section === 'Earlier'
-  );
+    return new Date(item.createdAt).toDateString() ===
+      new Date().toDateString();
+  });
 
+  const earlierNotifications = notifications.filter(item => {
+    if (!item.createdAt) return true;
+
+    return new Date(item.createdAt).toDateString() !==
+      new Date().toDateString();
+  });
   return (
     <SafeAreaView style={styles.container}>
 
@@ -197,6 +353,13 @@ export default function NotificationPage({ navigation }) {
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={() => fetchNotifications(true)}
+            colors={['#2563EB']}
+          />
+        }
       >
 
         {/* Summary */}
@@ -226,26 +389,37 @@ export default function NotificationPage({ navigation }) {
           </View>
         </View>
 
+        {loading && (
+          <View style={{ paddingVertical: 40 }}>
+            <ActivityIndicator size="large" color="#2563EB" />
+            <Text style={{
+              textAlign: 'center',
+              marginTop: 12,
+              color: '#64748B',
+              fontSize: 12,
+            }}>
+              Loading notifications...
+            </Text>
+          </View>
+        )}
+
         {/* Today */}
-        {todayNotifications.length > 0 && (
+        {!loading && todayNotifications.length > 0 && (
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>Today</Text>
-
             {todayNotifications.map(renderNotification)}
           </View>
         )}
 
-        {/* Earlier */}
-        {earlierNotifications.length > 0 && (
+        {!loading && earlierNotifications.length > 0 && (
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>Earlier</Text>
-
             {earlierNotifications.map(renderNotification)}
           </View>
         )}
 
         {/* Empty State */}
-        {notifications.length === 0 && (
+      {!loading && notifications.length === 0 &&  (
           <View style={styles.emptyContainer}>
             <View style={styles.emptyIcon}>
               <Ionicons

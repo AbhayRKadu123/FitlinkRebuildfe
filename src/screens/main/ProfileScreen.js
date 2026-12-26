@@ -10,12 +10,15 @@ import {
   Alert,
 } from 'react-native';
 import { Ionicons } from '@react-native-vector-icons/ionicons';
+import { Image } from 'react-native';
+import ImagePicker from 'react-native-image-crop-picker';
 // import Ionicons from 'react-native-vector-icons/Ionicons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { GetUserDetail } from "../../utils/GetUserDetail.js"
 import { removeData } from "../../storage/storage.js"
 import Toast from 'react-native-toast-message';
 import NotificationPage from './ProfileScreenSubscreens/NotificationPage.js';
+import ChangePasswordModal from "../../../src/components/ChangePasswordModal.js"
 import DailyStepGoalModal from '../../components/DailyStepGoalModal.js';
 import {
   // ScrollView,
@@ -26,6 +29,10 @@ const ProfileScreen = ({ navigation }) => {
   const [showStepGoal, setShowStepGoal] = useState(false);
   const [Goal, setGoal] = useState(0);
   const [refreshing, setRefreshing] = useState(false);
+  const [changePasswordVisible, setChangePasswordVisible] = useState(false);
+  const [profileImage, setProfileImage] = useState(
+    userdetail?.profileImage||user?.profileImage || null
+  );
 
   // Sample profile data for now
   const [user] = useState({
@@ -40,9 +47,77 @@ const ProfileScreen = ({ navigation }) => {
   });
   let [userdetail, setuserdetail] = useState(null)
 
+  useEffect(()=>{
+// Alert.alert(userdetail?.profileImage)
+if(userdetail?.profileImage.trim()!=""){
+setProfileImage(userdetail?.profileImage)
 
+}
+
+  },[userdetail])
+  const uploadProfileImage = async (image) => {
+    try {
+      const formData = new FormData();
+
+      formData.append('profileImage', {
+        uri: image.path,
+        type: image.mime || 'image/jpeg',
+        name: image.filename || `profile-${Date.now()}.jpg`,
+      });
+
+      const response = await API.put(
+        '/userinfo/profile-image',
+        formData,
+        {
+          headers: {
+            'Content-Type': 'multipart/form-data',
+          },
+        }
+      );
+
+      if (response.data.success) {
+        setProfileImage(response.data.profileImage);
+     Toast.show({
+  type: 'success',
+  text1: 'Success',
+  text2: 'Profile photo updated successfully!',
+  position: 'top', // or 'top'
+  visibilityTime: 3000,
+});
+      }
+    } catch (error) {
+      console.log(
+        'Profile image upload error:',
+        error.response?.data || error.message
+      );
+
+   Toast.show({
+  type: 'error',
+  text1: 'Error',
+  text2: error.message || 'Unable to upload profile photo.',
+  position: 'bottom', // or 'top'
+  visibilityTime: 4000,
+});
+
+    }
+  };
   const handleEditProfile = () => {
-    Alert.alert('Edit Profile', 'Edit profile functionality coming soon!');
+    ImagePicker.openPicker({
+      width: 500,
+      height: 500,
+      cropping: true,
+      cropperCircleOverlay: true,
+      compressImageQuality: 0.8,
+      mediaType: 'photo',
+    })
+      .then(image => {
+        uploadProfileImage(image);
+      })
+      .catch(error => {
+        if (error.code !== 'E_PICKER_CANCELLED') {
+          console.log('Image picker error:', error);
+        }
+      });
   };
   useEffect(() => {
     setGoal(userdetail?.stepgoal || 10000); // Set the initial goal when userdetail changes
@@ -194,7 +269,7 @@ const ProfileScreen = ({ navigation }) => {
 
             <TouchableOpacity
               style={styles.settingsButton}
-              onPress={() => handleMenuPress('Settings')}
+              onPress={() => handleMenuPress('App Settings')}
             >
               <Ionicons name="settings-outline" size={23} color="#FFFFFF" />
             </TouchableOpacity>
@@ -203,7 +278,22 @@ const ProfileScreen = ({ navigation }) => {
           {/* Avatar */}
           <View style={styles.avatarContainer}>
             <View style={styles.avatar}>
-              <Ionicons name="person" size={54} color="#246BFD" />
+              {profileImage ? (
+                <Image
+                  source={{ uri: profileImage }}
+                  style={{
+                    width: '100%',
+                    height: '100%',
+                    borderRadius: 100,
+                  }}
+                />
+              ) : (
+                <Ionicons
+                  name="person"
+                  size={54}
+                  color="#246BFD"
+                />
+              )}
             </View>
 
             <TouchableOpacity

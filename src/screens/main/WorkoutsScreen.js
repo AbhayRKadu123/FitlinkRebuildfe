@@ -34,10 +34,10 @@ const COLORS = {
     border: '#E5E7EB',
 };
 
-const categories = [ 'All','Build Muscle',
-        'Lose Fat',
-        'Endurance',
-        'Strength',];
+const categories = ['All', 'Build Muscle',
+    'Lose Fat',
+    'Endurance',
+    'Strength',];
 const workoutss = [
     {
         id: '1',
@@ -103,18 +103,33 @@ const WorkoutsScreen = ({ navigation }) => {
     const [workouts, setWorkouts] = useState([]);
     const [popupVisible, setPopupVisible] = useState(false);
     const [selectedid, setselectedid] = useState(null);
+    const [hasuread,sethasunread]=useState(false)
 
 
     const onRefresh = async () => {
         setRefreshing(true);
         await getAllRoutine();
+        await checkUnreadNotifications()
         setRefreshing(false);
         setselectedid(null);
     };
     useEffect(() => {
         getAllRoutine(selectedCategory === 'All' ? null : selectedCategory);
 
-    },[selectedCategory])
+    }, [selectedCategory])
+    const checkUnreadNotifications = async () => {
+        try {
+            const response = await API.get('/notifications/unread-status');
+
+            console.log('Has unread notifications:', response.data.hasUnread);
+
+            sethasunread(response.data.hasUnread);
+
+        } catch (error) {
+            console.log('Unread notification API error:', error.response?.data || error.message);
+            return false;
+        }
+    };
     const getMuscleGroup = (muscleGroup) => {
         if (!muscleGroup) return null;
         let muscleGroupString = '';
@@ -142,11 +157,11 @@ const WorkoutsScreen = ({ navigation }) => {
             //     error.response?.data?.message || 'Failed to fetch routines.',
             //     [{ text: 'OK' }]
             // );
-            if( error.response?.data || error.message === 'Token expired') {
+            if (error.response?.data || error.message === 'Token expired') {
                 Toast.show({
                     type: 'error',
-                    text1: 'Session Expired',     
-                    
+                    text1: 'Session Expired',
+
                     text2: 'Please log in again.',
                     position: 'top',
                     // visibilityTime: 2500,
@@ -164,6 +179,7 @@ const WorkoutsScreen = ({ navigation }) => {
 
     useEffect(() => {
         getAllRoutine();
+        checkUnreadNotifications()
     }, []);
 
     const filteredWorkouts = useMemo(() => {
@@ -180,84 +196,84 @@ const WorkoutsScreen = ({ navigation }) => {
         console.log('Selected workout:', workout.name);
     };
 
-const handleDeleteRoutine = (routineId) => {
-    Alert.alert(
-        "Delete Routine",
-        "Are you sure you want to delete this routine?",
-        [
-            {
-                text: "Cancel",
-                style: "cancel",
-            },
-            {
-                text: "Delete",
-                style: "destructive",
-                onPress: async () => {
-                    try {
-                        const response = await API.delete(
-                            `/routines/deleteRoutine/${routineId}`
-                        );
+    const handleDeleteRoutine = (routineId) => {
+        Alert.alert(
+            "Delete Routine",
+            "Are you sure you want to delete this routine?",
+            [
+                {
+                    text: "Cancel",
+                    style: "cancel",
+                },
+                {
+                    text: "Delete",
+                    style: "destructive",
+                    onPress: async () => {
+                        try {
+                            const response = await API.delete(
+                                `/routines/deleteRoutine/${routineId}`
+                            );
 
-                        if (response.data.success) {
-                            Toast.show({
-                                type: 'success',
-                                text1: 'Routine Deleted',
-                                text2: 'Routine deleted successfully.',
-                                position: 'top',
-                                visibilityTime: 2500,
-                            });
+                            if (response.data.success) {
+                                Toast.show({
+                                    type: 'success',
+                                    text1: 'Routine Deleted',
+                                    text2: 'Routine deleted successfully.',
+                                    position: 'top',
+                                    visibilityTime: 2500,
+                                });
 
-                            await getAllRoutine();
-                        } else {
+                                await getAllRoutine();
+                            } else {
+                                Toast.show({
+                                    type: 'error',
+                                    text1: 'Delete Failed',
+                                    text2: response.data.message || 'Failed to delete routine.',
+                                    position: 'top',
+                                });
+                            }
+
+                        } catch (error) {
+                            console.log(
+                                'Delete Routine Error:',
+                                error.response?.data || error.message
+                            );
+                            if (error.response?.data || error.message === 'Token expired') {
+                                Toast.show({
+                                    type: 'error',
+                                    text1: 'Session Expired',
+
+                                    text2: 'Please log in again.',
+                                    position: 'top',
+                                    // visibilityTime: 2500,
+                                });
+                                await removeData('token');
+
+
+
+                                return navigation?.replace('Auth');
+
+                                //  navigation.navigate('Home')
+                            }
+
                             Toast.show({
                                 type: 'error',
                                 text1: 'Delete Failed',
-                                text2: response.data.message || 'Failed to delete routine.',
+                                text2: error.response?.data?.message ||
+                                    'Failed to delete routine.',
                                 position: 'top',
                             });
+
+
+                        } finally {
+                            setselectedid(null);
+                            setPopupVisible(false);
                         }
-
-                    } catch (error) {
-                        console.log(
-                            'Delete Routine Error:',
-                            error.response?.data || error.message
-                        );
-                          if( error.response?.data || error.message === 'Token expired') {
-                Toast.show({
-                    type: 'error',
-                    text1: 'Session Expired',     
-                    
-                    text2: 'Please log in again.',
-                    position: 'top',
-                    // visibilityTime: 2500,
-                });
-                await removeData('token');
-
-
-
-                return navigation?.replace('Auth');
-
-                //  navigation.navigate('Home')
-            }
-
-                        Toast.show({
-                            type: 'error',
-                            text1: 'Delete Failed',
-                            text2: error.response?.data?.message ||
-                                'Failed to delete routine.',
-                            position: 'top',
-                        });
-                        
-
-                    } finally {
-                        setselectedid(null);
-                        setPopupVisible(false);
-                    }
+                    },
                 },
-            },
-        ]
-    );
-};
+            ]
+        );
+    };
     let handleEditRoutine = (routineId) => {
         console.log('Edit Routine:', routineId);
         navigation?.navigate('EditRoutine', { routineId });
@@ -370,14 +386,14 @@ const handleDeleteRoutine = (routineId) => {
 
                     <Pressable
                         style={styles.headerIcon}
-                        onPress={() =>  navigation.navigate("NotificationPage")}
+                        onPress={() => navigation.navigate("NotificationPage")}
                     >
                         <Ionicons
                             name="notifications-outline"
                             size={23}
                             color={COLORS.text}
                         />
-                        <View style={styles.notificationDot} />
+                        {hasuread&&<View style={styles.notificationDot} />}
                     </Pressable>
                 </View>
 

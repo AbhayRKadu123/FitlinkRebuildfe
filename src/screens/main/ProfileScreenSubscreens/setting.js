@@ -1,5 +1,5 @@
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -10,9 +10,12 @@ import {
   SafeAreaView,
   Alert,
 } from 'react-native';
-
+import SetWorkoutReminder from "../../../../src/components/SetWorkoutReminder"
+import { GetUserDetail } from '../../../utils/GetUserDetail';
+import ChangePasswordModal from "../../../../src/components/ChangePasswordModal"
 // import Ionicons from 'react-native-vector-icons/Ionicons';
 import { Ionicons } from '@react-native-vector-icons/ionicons';
+import API from '../../../api/api';
 const SettingItem = ({
   icon,
   title,
@@ -51,10 +54,63 @@ const SettingItem = ({
 
 export default function setting({ navigation }) {
   const [notifications, setNotifications] = useState(true);
-  const [workoutReminders, setWorkoutReminders] = useState(true);
+  const [workoutReminders, setWorkoutReminders] = useState(false);
+  const [workoutReminderVisible, setWorkoutReminderVisible] = useState(false);
   const [soundEffects, setSoundEffects] = useState(false);
   const [darkMode, setDarkMode] = useState(false);
+  const [selectedReminderDays, setSelectedReminderDays] = useState([]);
+  const [selectedReminderTime, setSelectedReminderTime] = useState('18:00');
 
+  const [changePasswordVisible, setChangePasswordVisible] = useState(false);
+  const fetchWorkoutReminderStatus = async () => {
+    try {
+      const response = await API.get('/users/workout-reminder');
+
+      if (response.data.success) {
+        setWorkoutReminders(
+          response.data.workoutReminder?.enabled ?? false
+        );
+      }
+    } catch (error) {
+      console.log('Fetch reminder error:', error.response?.data || error.message);
+    }
+  };
+
+  const handleDisableWorkoutReminder = async () => {
+    try {
+      await API.put('/users/workout-reminder', {
+        enabled: false,
+        days: selectedReminderDays,
+        reminderTime: selectedReminderTime,
+        timezone: 'Asia/Kolkata',
+        skipIfWorkoutCompleted: true,
+      });
+    } catch (error) {
+      console.log('Disable reminder error:', error.response?.data || error.message);
+      Alert.alert('Error', 'Unable to disable workout reminders.');
+      setWorkoutReminders(true);
+    }
+  };
+  const fetchUserDetails = async () => {
+    try {
+      const response = await GetUserDetail();
+      // setuserdetail(response.user);
+      if (response.user) {
+        const reminder = response.user.workoutReminder;
+
+        setWorkoutReminders(reminder?.enabled ?? false);
+        setSelectedReminderDays(reminder?.days ?? []);
+        setSelectedReminderTime(reminder?.reminderTime ?? '18:00');
+      }
+    } catch (err) {
+      console.log('Fetch user details error:', err);
+    }
+  };
+
+  useEffect(() => {
+
+    fetchUserDetails()
+  }, [])
   const showDummyAlert = (title) => {
     Alert.alert(title, 'This feature will be available soon.');
   };
@@ -69,6 +125,10 @@ export default function setting({ navigation }) {
         >
           <Ionicons name="arrow-back" size={23} color="#172343" />
         </TouchableOpacity>
+        <ChangePasswordModal
+          visible={changePasswordVisible}
+          onClose={() => setChangePasswordVisible(false)}
+        />
 
         <Text style={styles.headerTitle}>Settings</Text>
 
@@ -77,6 +137,16 @@ export default function setting({ navigation }) {
 
       <ScrollView showsVerticalScrollIndicator={false}>
 
+        <SetWorkoutReminder
+          visible={workoutReminderVisible}
+          onClose={() => setWorkoutReminderVisible(false)}
+          onSaved={(reminder) => {
+            setWorkoutReminders(reminder.enabled);
+            setSelectedReminderDays(reminder.days);
+            setSelectedReminderTime(reminder.reminderTime);
+          }}
+        />
+
         {/* Account Settings */}
         <Text style={styles.sectionTitle}>ACCOUNT</Text>
         <View style={styles.sectionCard}>
@@ -84,14 +154,14 @@ export default function setting({ navigation }) {
             icon="person-outline"
             title="Edit Profile"
             subtitle="Manage your personal information"
-            onPress={() => showDummyAlert('Edit Profile')}
+            onPress={() => { navigation.navigate("Profile") }}
           />
 
           <SettingItem
             icon="lock-closed-outline"
             title="Change Password"
             subtitle="Update your account password"
-            onPress={() => showDummyAlert('Change Password')}
+            onPress={() => { setChangePasswordVisible(true) }}
           />
         </View>
 
@@ -119,7 +189,15 @@ export default function setting({ navigation }) {
             rightElement={
               <Switch
                 value={workoutReminders}
-                onValueChange={setWorkoutReminders}
+                onValueChange={(value) => {
+                  if (value) {
+                    setWorkoutReminderVisible(true);
+                  } else {
+                    setWorkoutReminders(false);
+                    // We'll disable reminders through the API below.
+                    handleDisableWorkoutReminder();
+                  }
+                }}
                 trackColor={{ false: '#CBD5E1', true: '#93C5FD' }}
                 thumbColor={workoutReminders ? '#2563EB' : '#F8FAFC'}
               />

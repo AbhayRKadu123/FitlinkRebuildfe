@@ -62,6 +62,10 @@ export default function setting({ navigation }) {
   const [selectedReminderTime, setSelectedReminderTime] = useState('18:00');
 
   const [changePasswordVisible, setChangePasswordVisible] = useState(false);
+  useEffect(()=>{
+    // Alert.alert(workoutReminders)
+
+  },[workoutReminders])
   const fetchWorkoutReminderStatus = async () => {
     try {
       const response = await API.get('/userinfo/workout-reminder');
@@ -96,7 +100,8 @@ export default function setting({ navigation }) {
       const response = await GetUserDetail();
       // setuserdetail(response.user);
       if (response.user) {
-        const reminder = response.data.data.workoutReminder;
+        const reminder = response?.user?.workoutReminder||false;
+        // Alert.alert(`${reminder}`)
 
         setWorkoutReminders(reminder?.enabled ?? false);
         setSelectedReminderDays(reminder?.days ?? []);

@@ -51,7 +51,7 @@ const SetWorkoutReminder = ({ visible, onClose, onSaved }) => {
     try {
       setLoading(true);
 
-      const response = await API.get('/users/workout-reminder');
+      const response = await API.get('/userinfo/workout-reminder');
 
       if (response.data.success && response.data.workoutReminder) {
         const reminder = response.data.workoutReminder;
@@ -121,7 +121,7 @@ const SetWorkoutReminder = ({ visible, onClose, onSaved }) => {
       };
 
       const response = await API.put(
-        '/users/workout-reminder',
+        '/userinfo/workout-reminder',
         payload
       );
 

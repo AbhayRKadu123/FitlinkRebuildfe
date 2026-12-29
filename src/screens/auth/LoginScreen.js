@@ -1,5 +1,5 @@
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -28,6 +28,9 @@ import {
   isSuccessResponse,
   isCancelledResponse,
 } from '@react-native-google-signin/google-signin';
+// import AsyncStorage
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
 import { saveData, getData, removeData } from '../../storage/storage';
 // import API from '../../api/api'; // Adjust the import path as necessaryR
 import * as Keychain from 'react-native-keychain';
@@ -43,57 +46,58 @@ export default function LoginScreen({ navigation }) {
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
+
   const handleGoogleLogin = async () => {
-  try {
-    setLoading(true);
+    try {
+      setLoading(true);
 
-    console.log('Starting Google Sign-In...');
+      console.log('Starting Google Sign-In...');
 
-    await GoogleSignin.hasPlayServices({
-      showPlayServicesUpdateDialog: true,
-    });
+      await GoogleSignin.hasPlayServices({
+        showPlayServicesUpdateDialog: true,
+      });
 
-    const response = await GoogleSignin.signIn();
+      const response = await GoogleSignin.signIn();
 
-    if (isCancelledResponse(response)) {
-      console.log('Google Sign-In cancelled by user');
-      return;
+      if (isCancelledResponse(response)) {
+        console.log('Google Sign-In cancelled by user');
+        return;
+      }
+
+      if (!isSuccessResponse(response)) {
+        throw new Error('Google Sign-In was unsuccessful.');
+      }
+
+      const googleUser = response.data.user;
+      const idToken = response.data.idToken;
+
+      console.log('Google User:', googleUser);
+      console.log('ID Token received:', !!idToken);
+
+      if (!idToken) {
+        throw new Error('Google ID token not received.');
+      }
+
+      Toast.show({
+        type: 'success',
+        text1: 'Google Authentication Successful!',
+        text2: `Welcome ${googleUser.name || googleUser.email}`,
+      });
+
+    } catch (error) {
+      console.log('Google Sign-In Error Code:', error.code);
+      console.log('Google Sign-In Error Message:', error.message);
+      console.log('Full Google Sign-In Error:', error);
+
+      Toast.show({
+        type: 'error',
+        text1: 'Google Sign-In Failed',
+        text2: `${error.code || ''} ${error.message || 'Something went wrong.'}`,
+      });
+    } finally {
+      setLoading(false);
     }
-
-    if (!isSuccessResponse(response)) {
-      throw new Error('Google Sign-In was unsuccessful.');
-    }
-
-    const googleUser = response.data.user;
-    const idToken = response.data.idToken;
-
-    console.log('Google User:', googleUser);
-    console.log('ID Token received:', !!idToken);
-
-    if (!idToken) {
-      throw new Error('Google ID token not received.');
-    }
-
-    Toast.show({
-      type: 'success',
-      text1: 'Google Authentication Successful!',
-      text2: `Welcome ${googleUser.name || googleUser.email}`,
-    });
-
-  } catch (error) {
-    console.log('Google Sign-In Error Code:', error.code);
-    console.log('Google Sign-In Error Message:', error.message);
-    console.log('Full Google Sign-In Error:', error);
-
-    Toast.show({
-      type: 'error',
-      text1: 'Google Sign-In Failed',
-      text2: `${error.code || ''} ${error.message || 'Something went wrong.'}`,
-    });
-  } finally {
-    setLoading(false);
-  }
-};
+  };
   const onRefresh = async () => {
     setRefreshing(true);
 
@@ -143,7 +147,7 @@ export default function LoginScreen({ navigation }) {
 
       const { token, user } = response.data;
 
-      await saveData('token', token);
+      await saveData('token',token);
 
       // Securely store JWT token
       await Keychain.setGenericPassword(

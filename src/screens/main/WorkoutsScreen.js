@@ -14,7 +14,7 @@ import {
 } from 'react-native';
 import API from "../../api/api.js";
 import Toast from 'react-native-toast-message';
-
+import { removeData } from '../../storage/storage.js';
 import { SafeAreaView } from 'react-native-safe-area-context';
 // import Ionicons from 'react-native-vector-icons/Ionicons';
 import { Ionicons } from '@react-native-vector-icons/ionicons';

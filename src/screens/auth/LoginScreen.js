@@ -46,58 +46,95 @@ export default function LoginScreen({ navigation }) {
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
+const handleGoogleLogin = async () => {
+  try {
 
-  const handleGoogleLogin = async () => {
-    try {
-      setLoading(true);
+    setLoading(true);
 
-      console.log('Starting Google Sign-In...');
+    await GoogleSignin.hasPlayServices({
+      showPlayServicesUpdateDialog: true,
+    });
+    await GoogleSignin.signOut();
 
-      await GoogleSignin.hasPlayServices({
-        showPlayServicesUpdateDialog: true,
-      });
+    const response = await GoogleSignin.signIn();
 
-      const response = await GoogleSignin.signIn();
-
-      if (isCancelledResponse(response)) {
-        console.log('Google Sign-In cancelled by user');
-        return;
-      }
-
-      if (!isSuccessResponse(response)) {
-        throw new Error('Google Sign-In was unsuccessful.');
-      }
-
-      const googleUser = response.data.user;
-      const idToken = response.data.idToken;
-
-      console.log('Google User:', googleUser);
-      console.log('ID Token received:', !!idToken);
-
-      if (!idToken) {
-        throw new Error('Google ID token not received.');
-      }
-
-      Toast.show({
-        type: 'success',
-        text1: 'Google Authentication Successful!',
-        text2: `Welcome ${googleUser.name || googleUser.email}`,
-      });
-
-    } catch (error) {
-      console.log('Google Sign-In Error Code:', error.code);
-      console.log('Google Sign-In Error Message:', error.message);
-      console.log('Full Google Sign-In Error:', error);
-
-      Toast.show({
-        type: 'error',
-        text1: 'Google Sign-In Failed',
-        text2: `${error.code || ''} ${error.message || 'Something went wrong.'}`,
-      });
-    } finally {
-      setLoading(false);
+    if (isCancelledResponse(response)) {
+      return;
     }
-  };
+
+    if (!isSuccessResponse(response)) {
+      throw new Error('Google Sign-In unsuccessful.');
+    }
+
+    const idToken = response.data.idToken;
+    Alert.alert(idToken)
+
+
+    if (!idToken) {
+      throw new Error('Google ID token not received.');
+    }
+
+    // Send Google ID token to FitLink backend
+    const result = await API.post('/auth/google', {
+      idToken,
+    });
+
+    const { token, user } = result.data;
+
+    // Store FitLink JWT
+    await saveData('token', token);
+
+    await Keychain.setGenericPassword(
+      'fitlink',
+      token,
+      { service: 'fitlink_auth_token' }
+    );
+
+    Toast.show({
+      type: 'success',
+      text1: 'Welcome to FitLink!',
+      text2: `Hello ${user?.name || 'User'}`,
+    });
+
+    // Register FCM token
+    try {
+      const permissionGranted =
+        await requestNotificationPermission();
+
+      if (permissionGranted) {
+        const fcmToken = await getFCMToken();
+
+        if (fcmToken) {
+          await API.post('/notifications/register-token', {
+            fcmToken,
+          });
+        }
+      }
+    } catch (notificationError) {
+      console.log('FCM registration error:', notificationError);
+    }
+
+    navigation.replace('Main');
+
+  } catch (error) {
+    console.log(
+      'Google Login Error:',
+      error.response?.data || error.message
+    );
+
+    Toast.show({
+      type: 'error',
+      text1: 'Google Login Failed',
+      text2:
+        error.response?.data?.message ||
+        error.message ||
+        'Something went wrong.',
+    });
+
+  } finally {
+    setLoading(false);
+  }
+};
   const onRefresh = async () => {
     setRefreshing(true);
 

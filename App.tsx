@@ -16,7 +16,8 @@ import {
 } from './src/services/notificationService';
 
 import API from './src/api/api';
-import "./src/config/googleAuth"
+import { GoogleSignin } from '@react-native-google-signin/google-signin';
+// import "./src/config/googleAuth"
 import { getData } from './src/utils/storage'; // Adjust if your storage helper has a different path
 
 export default function App() {
@@ -69,6 +70,12 @@ useEffect(() => {
       unsubscribeTokenRefresh();
     }
   };
+}, []);
+useEffect(() => {
+  GoogleSignin.configure({
+    webClientId: '112268731920-hvf39vcjn3o1gqa9pfp1hnqcithpd2r2.apps.googleusercontent.com',
+    offlineAccess: false,
+  });
 }, []);
 
   // useEffect(() => {

@@ -43,7 +43,7 @@ export default function RootNavigator() {
       const response = await GetUserDetail();
 
       if(response.user){
-        Alert.alert(`${response.user.name||"name"}`)
+        // Alert.alert(`${response.user.name||"name"}`)
       setInitialRoute('Main');
 return;
 

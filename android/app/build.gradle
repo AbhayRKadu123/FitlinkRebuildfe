@@ -148,12 +148,12 @@ android {
     }
 
     signingConfigs {
-        debug {
-            storeFile file('debug.keystore')
-            storePassword 'android'
-            keyAlias 'androiddebugkey'
-            keyPassword 'android'
-        }
+       debug {
+    storeFile file('C:/Users/Asus/fitlink-google-debug.keystore')
+    storePassword '12345678'
+    keyAlias 'fitlink-google'
+    keyPassword '12345678'
+}
 
         release {
             if (project.hasProperty('MYAPP_UPLOAD_STORE_FILE')) {

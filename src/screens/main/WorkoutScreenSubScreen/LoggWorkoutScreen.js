@@ -705,7 +705,7 @@ const LogWorkoutScreen = ({ navigation, route }) => {
       // durationMinutes,
       // endTime,
       startTime: startTime.toISOString(),
-      endTime: endTime.toISOString(),
+      // endTime: endTime.toISOString(),
       durationMinutes,
       notes: notes.trim(),
 
@@ -1224,9 +1224,23 @@ const LogWorkoutScreen = ({ navigation, route }) => {
           ) : (
             <>
               <Ionicons name="checkmark-circle" size={23} color="#FFFFFF" />
-              <Text style={styles.saveButtonText}>{existingSessionId ? 'Update Workout' : 'Save Workout'}</Text>
+              <Text style={styles.saveButtonText}>{existingSessionId ? 'Update Progress' : 'Save Progress'}</Text>
             </>
           )}
+        </TouchableOpacity>
+
+         <TouchableOpacity
+          style={[
+            styles.FinishButton,
+            saving && styles.saveButtonDisabled,
+          ]}
+          onPress={()=>{Alert.alert("are u sure u want to mark workout as completed")}}
+          disabled={saving}
+        >
+         <Ionicons name="flag" size={23} color="#FFFFFF" />
+              <Text style={styles.saveButtonText}>{"Finish Workout"}</Text>
+          
+          
         </TouchableOpacity>
 
         <View style={{ height: 25 }} />
@@ -1606,6 +1620,17 @@ const styles = StyleSheet.create({
     gap: 10,
     elevation: 3,
   },
+FinishButton: {
+  height: 55,
+  borderRadius: 17,
+  backgroundColor: '#16A34A',
+  flexDirection: 'row',
+  alignItems: 'center',
+  justifyContent: 'center',
+  gap: 10,
+  elevation: 3,
+  marginTop: 5,
+},
 
   saveButtonDisabled: {
     opacity: 0.7,

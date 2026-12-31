@@ -66,8 +66,8 @@ const handleGoogleLogin = async () => {
       throw new Error('Google Sign-In unsuccessful.');
     }
 
-    const idToken = response.data.idToken;
-    Alert.alert(idToken)
+    const idToken = response?.data?.idToken;
+    // Alert.alert(idToken)
 
 
     if (!idToken) {

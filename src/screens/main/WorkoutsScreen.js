@@ -103,7 +103,7 @@ const WorkoutsScreen = ({ navigation }) => {
     const [workouts, setWorkouts] = useState([]);
     const [popupVisible, setPopupVisible] = useState(false);
     const [selectedid, setselectedid] = useState(null);
-    const [hasuread,sethasunread]=useState(false)
+    const [hasuread, sethasunread] = useState(false)
 
 
     const onRefresh = async () => {
@@ -393,7 +393,7 @@ const WorkoutsScreen = ({ navigation }) => {
                             size={23}
                             color={COLORS.text}
                         />
-                        {hasuread&&<View style={styles.notificationDot} />}
+                        {hasuread && <View style={styles.notificationDot} />}
                     </Pressable>
                 </View>
 

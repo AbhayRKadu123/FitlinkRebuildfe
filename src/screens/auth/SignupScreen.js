@@ -10,12 +10,16 @@ import {
     KeyboardAvoidingView,
     Platform,
 } from 'react-native';
-import Toast from 'react-native-toast-message';
+import { saveData, getData, removeData } from '../../storage/storage';
+import * as Keychain from 'react-native-keychain';
 import {
-  // ScrollView,
-  RefreshControl,
-} from 'react-native';
-
+  GoogleSignin,
+  isSuccessResponse,
+  isCancelledResponse,
+} from '@react-native-google-signin/google-signin';
+import Toast from 'react-native-toast-message';
+import {RefreshControl} from 'react-native';
+import { getFCMToken } from '../../services/notificationService';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import AuthInput from '../../components/auth/AuthInput';
 import { authStyles } from '../../constants/authStyles';
@@ -33,6 +37,96 @@ export default function SignupScreen({ navigation }) {
     const [errors, setErrors] = useState({});
     const [loading, setLoading] = useState(false);
     const [refreshing, setRefreshing] = useState(false);
+
+    const handleGoogleLogin = async () => {
+  try {
+
+    setLoading(true);
+
+    await GoogleSignin.hasPlayServices({
+      showPlayServicesUpdateDialog: true,
+    });
+    await GoogleSignin.signOut();
+
+    const response = await GoogleSignin.signIn();
+
+    if (isCancelledResponse(response)) {
+      return;
+    }
+
+    if (!isSuccessResponse(response)) {
+      throw new Error('Google Sign-In unsuccessful.');
+    }
+
+    const idToken = response?.data?.idToken;
+    // Alert.alert(idToken)
+
+
+    if (!idToken) {
+      throw new Error('Google ID token not received.');
+    }
+
+    // Send Google ID token to FitLink backend
+    const result = await API.post('/auth/google', {
+      idToken,
+    });
+
+    const { token, user } = result.data;
+
+    // Store FitLink JWT
+    await saveData('token', token);
+
+    await Keychain.setGenericPassword(
+      'fitlink',
+      token,
+      { service: 'fitlink_auth_token' }
+    );
+
+    Toast.show({
+      type: 'success',
+      text1: 'Welcome to FitLink!',
+      text2: `Hello ${user?.name || 'User'}`,
+    });
+
+    // Register FCM token
+    try {
+      const permissionGranted =
+        await requestNotificationPermission();
+
+      if (permissionGranted) {
+        const fcmToken = await getFCMToken();
+
+        if (fcmToken) {
+          await API.post('/notifications/register-token', {
+            fcmToken,
+          });
+        }
+      }
+    } catch (notificationError) {
+      console.log('FCM registration error:', notificationError);
+    }
+
+    navigation.replace('Main');
+
+  } catch (error) {
+    console.log(
+      'Google Login Error:',
+      error.response?.data || error.message
+    );
+
+    Toast.show({
+      type: 'error',
+      text1: 'Google Login Failed',
+      text2:
+        error.response?.data?.message ||
+        error.message ||
+        'Something went wrong.',
+    });
+
+  } finally {
+    setLoading(false);
+  }
+};
 
     const onRefresh = async () => {
         setRefreshing(true);
@@ -228,12 +322,7 @@ export default function SignupScreen({ navigation }) {
 
                     <Pressable
                         style={authStyles.googleButton}
-                        onPress={() =>
-                            Alert.alert(
-                                'Google Sign-In',
-                                'Google authentication will be added later.',
-                            )
-                        }
+                        onPress={handleGoogleLogin}
                     >
                         <Text style={authStyles.googleButtonText}>
                             🌐  Continue with Google

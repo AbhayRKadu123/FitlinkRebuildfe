@@ -126,6 +126,8 @@ const LogWorkoutScreen = ({ navigation, route }) => {
   const [exercises, setExercises] = useState([]);
   const [existingSessionId, setExistingSessionId] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [loadingfinish, setLoadingfinish] = useState(false);
+
   const [historyExerciseName, sethistoryExerciseName] = useState("")
   const [showAddExercise, setShowAddExercise] = useState(false);
   useEffect(() => {
@@ -607,6 +609,43 @@ const LogWorkoutScreen = ({ navigation, route }) => {
       ],
     );
   };
+  const HandleFinishWorkout = async () => {
+    try {
+      const endTime = new Date();
+
+      const durationMinutes = Math.max(
+        0,
+        Math.round(
+          (endTime.getTime() - startTime.getTime()) / 60000
+        )
+      );
+
+      const response = await API.put(
+        `/routines/${existingSessionId}/finish`,
+        {
+          routineId,
+          startTime: startTime.toISOString(),
+          endTime: endTime.toISOString(),
+          durationMinutes,
+        }
+      );
+    Toast.show({
+        type: 'success',
+        text1: 'Workout Saved',
+        text2: response.data?.message || 'Workout saved successfully!',
+        position: 'top',
+      });
+      navigation.goBack()
+
+      console.log('Workout finished:', response.data);
+
+    } catch (error) {
+      console.log(
+        'Finish workout error:',
+        error.response?.data || error.message
+      );
+    }
+  };
 
   // --------------------------------------------------
   // SAVE WORKOUT API
@@ -705,6 +744,7 @@ const LogWorkoutScreen = ({ navigation, route }) => {
       // durationMinutes,
       // endTime,
       startTime: startTime.toISOString(),
+
       // endTime: endTime.toISOString(),
       durationMinutes,
       notes: notes.trim(),
@@ -903,10 +943,10 @@ const LogWorkoutScreen = ({ navigation, route }) => {
         imageUrl={imageurl || "https://res.cloudinary.com/kmhtx4jz/image/upload/q_auto/BenchPress.gif"}
         videoUrl={vdourl || "https://youtube.com/shorts/hWbUlkb5Ms4?si=HsXaqK-gHTWXQNFp"}
       /> */}
-  <ExercisePreviewModal
+      <ExercisePreviewModal
         visible={showExercise}
-        onClose={() => { setShowExercise(false); setimageurl(null); setvdourl(null);setdesc(null);settitle("")}}
-        name={title }
+        onClose={() => { setShowExercise(false); setimageurl(null); setvdourl(null); setdesc(null); settitle("") }}
+        name={title}
         description={desc || "Lie on a flat bench and lower the bar towards your chest."}
         imageUrl={imageurl || null}
         videoUrl={vdourl || null}
@@ -1229,19 +1269,23 @@ const LogWorkoutScreen = ({ navigation, route }) => {
           )}
         </TouchableOpacity>
 
-         <TouchableOpacity
+        {existingSessionId&& <TouchableOpacity
           style={[
             styles.FinishButton,
-            saving && styles.saveButtonDisabled,
+            loadingfinish && styles.saveButtonDisabled,
           ]}
-          onPress={()=>{Alert.alert("are u sure u want to mark workout as completed")}}
-          disabled={saving}
+          onPress={async () => {await HandleFinishWorkout()}}
+          disabled={loadingfinish }
         >
-         <Ionicons name="flag" size={23} color="#FFFFFF" />
-              <Text style={styles.saveButtonText}>{"Finish Workout"}</Text>
-          
-          
-        </TouchableOpacity>
+          {loadingfinish ? (
+            <ActivityIndicator color="#FFFFFF" />
+          ) : (
+            <>
+              <Ionicons name="flag" size={23} color="#FFFFFF" />
+              <Text style={styles.saveButtonText}>Finish Workout</Text>
+            </>
+          )}
+        </TouchableOpacity>}
 
         <View style={{ height: 25 }} />
       </ScrollView>
@@ -1620,17 +1664,17 @@ const styles = StyleSheet.create({
     gap: 10,
     elevation: 3,
   },
-FinishButton: {
-  height: 55,
-  borderRadius: 17,
-  backgroundColor: '#16A34A',
-  flexDirection: 'row',
-  alignItems: 'center',
-  justifyContent: 'center',
-  gap: 10,
-  elevation: 3,
-  marginTop: 5,
-},
+  FinishButton: {
+    height: 55,
+    borderRadius: 17,
+    backgroundColor: '#16A34A',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 10,
+    elevation: 3,
+    marginTop: 5,
+  },
 
   saveButtonDisabled: {
     opacity: 0.7,

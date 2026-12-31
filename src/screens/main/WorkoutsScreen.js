@@ -342,6 +342,15 @@ const WorkoutsScreen = ({ navigation }) => {
                         <Ionicons name="time-outline" size={16} color={COLORS.secondary} />
                         <Text style={styles.cardInfoText}>{workout.duration}</Text>
                     </View>
+                    <View style={styles.cardInfo}>
+                        {workout.title === 'Push' ? (
+                            <View style={styles.statusBadge}>
+                                <Text style={styles.statusBadgeText}>In Progress</Text>
+                            </View>
+                        ) : (
+                            <Text style={styles.unavailableText}>Unavailable</Text>
+                        )}
+                    </View>
                 </View>
             </View>
         </Pressable>
@@ -768,6 +777,25 @@ const styles = StyleSheet.create({
         fontSize: 12,
         color: COLORS.secondary,
         marginTop: 18,
+    },
+    statusBadge: {
+        backgroundColor: '#FEF3C7',
+        paddingHorizontal: 10,
+        paddingVertical: 5,
+        borderRadius: 20,
+        alignSelf: 'flex-start',
+    },
+
+    statusBadgeText: {
+        color: '#D97706',
+        fontSize: 11,
+        fontWeight: '700',
+    },
+
+    unavailableText: {
+        color: '#9CA3AF',
+        fontSize: 12,
+        fontWeight: '600',
     },
 });
 

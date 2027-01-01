@@ -180,6 +180,7 @@ export default function setting({ navigation }) {
             rightElement={
               <Switch
                 value={notifications}
+                disabled={true} // Disabled for now, as we don't have backend support yet
                 onValueChange={setNotifications}
                 trackColor={{ false: '#CBD5E1', true: '#93C5FD' }}
                 thumbColor={notifications ? '#2563EB' : '#F8FAFC'}
@@ -245,6 +246,8 @@ export default function setting({ navigation }) {
             rightElement={
               <Switch
                 value={darkMode}
+             disabled={true}
+
                 onValueChange={setDarkMode}
                 trackColor={{ false: '#CBD5E1', true: '#93C5FD' }}
                 thumbColor={darkMode ? '#2563EB' : '#F8FAFC'}
@@ -259,13 +262,13 @@ export default function setting({ navigation }) {
           <SettingItem
             icon="shield-checkmark-outline"
             title="Privacy Policy"
-            onPress={() => showDummyAlert('Privacy Policy')}
+            onPress={() => navigation.navigate("PrivacyPolicyScreen")}
           />
 
           <SettingItem
             icon="document-text-outline"
             title="Terms & Conditions"
-            onPress={() => showDummyAlert('Terms & Conditions')}
+            onPress={() => navigation.navigate("TermsAndConditionsScreen")}
           />
         </View>
 
@@ -275,13 +278,13 @@ export default function setting({ navigation }) {
           <SettingItem
             icon="information-circle-outline"
             title="About FitLink"
-            onPress={() => navigation.navigate('AboutFitLink')}
+            onPress={() =>  navigation.navigate("AboutFitlink")}
           />
 
           <SettingItem
             icon="help-circle-outline"
             title="Help & Support"
-            onPress={() => navigation.navigate('HelpSupport')}
+            onPress={() =>    navigation.navigate("HelpAndSupport")}
           />
 
           <SettingItem

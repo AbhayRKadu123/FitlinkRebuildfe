@@ -213,7 +213,7 @@ export default function SignupScreen({ navigation }) {
     };
 
     return (
-        <SafeAreaView style={{ flex: 1 }}>
+        // <SafeAreaView style={{ flex: 1 }}>
 
             <KeyboardAvoidingView
                 style={authStyles.container}
@@ -349,6 +349,6 @@ export default function SignupScreen({ navigation }) {
                 </ScrollView>
 
             </KeyboardAvoidingView>
-        </SafeAreaView>
+        // </SafeAreaView>
     );
 }

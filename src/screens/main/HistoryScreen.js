@@ -10,6 +10,7 @@ import {
   Alert,
 } from 'react-native';
 // import Ionicons from 'react-native-vector-icons/Ionicons';
+import RefreshControl from 'react-native/Libraries/Components/RefreshControl/RefreshControl';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import API from '../../api/api';
 // import { SafeAreaView } from 'react-native-safe-area-context';
@@ -77,13 +78,40 @@ const HistoryScreen = ({ navigation }) => {
     totalWorkouts: 0,
     totalMinutes: 0,
   });
+      const [refreshing, setRefreshing] = useState(false);
+  
   const [weeklyTrend, setWeeklyTrend] = useState([]);
   const [loading, setLoading] = useState(false);
+    const onRefresh = async () => {
+        setRefreshing(true);
+
+        try {
+            // Call your API to reload screen data here
+            setSelectedFilter('All Time'); // Reset filter to default
+            setStatistics({
+                totalWorkouts: 0,
+                totalMinutes: 0,  })
+                setWorkouts([]);
+                setWeeklyTrend([]);
+                setLoading(false);
+
+
+
+           
+            //   setRememberMe(true);
+           fetchWorkoutHistory()
+        } catch (error) {
+            console.log(error);
+        } finally {
+            setRefreshing(false);
+        }
+    };
+
   const fetchWorkoutHistory = async () => {
     try {
       setLoading(true);
 
-      const response = await API.get('/routines/history', {
+      const response = await API.get('/routines/history?skip=0&limit=5', {
         params: {
           filter: selectedFilter,
         },
@@ -151,6 +179,15 @@ const HistoryScreen = ({ navigation }) => {
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
+          refreshControl={
+                        <RefreshControl
+                            refreshing={refreshing}
+                            onRefresh={onRefresh}
+                            colors={['#2563EB']}
+                            progressBackgroundColor="#FFFFFF"
+                            size="default"
+                        />
+                    }
       >
         {/* Header */}
         <View style={styles.header}>
@@ -322,7 +359,7 @@ const HistoryScreen = ({ navigation }) => {
           <Text style={styles.sectionTitle}>Recent Workouts</Text>
 
           <TouchableOpacity
-            onPress={() => console.log('See all workouts')}
+            onPress={() => navigation.navigate('AllWorkoutHistoryScreen')}
           >
             <Text style={styles.seeAll}>
               See All <Ionicons name="arrow-forward" size={13} />

@@ -78,45 +78,7 @@ useEffect(() => {
   });
 }, []);
 
-  // useEffect(() => {
-  //   // Listen for incoming notifications
-  //   const unsubscribeNotification = notificationListener();
-
-  //   // Listen for FCM token changes
-  //   const unsubscribeTokenRefresh = listenForTokenRefresh(
-  //     async newToken => {
-  //       console.log('New FCM token:', newToken);
-
-  //       try {
-  //         const token = await getData('token');
-
-  //         // Only register token if user is logged in
-  //         if (token && newToken) {
-  //           await API.post('/notifications/register-token', {
-  //             fcmToken: newToken,
-  //           });
-
-  //           console.log('Updated FCM token in backend');
-  //         }
-  //       } catch (error) {
-  //         console.log(
-  //           'FCM token update error:',
-  //           error.response?.data || error.message,
-  //         );
-  //       }
-  //     },
-  //   );
-
-  //   return () => {
-  //     if (typeof unsubscribeNotification === 'function') {
-  //       unsubscribeNotification();
-  //     }
-
-  //     if (typeof unsubscribeTokenRefresh === 'function') {
-  //       unsubscribeTokenRefresh();
-  //     }
-  //   };
-  // }, []);
+ 
 
   return (
     <SafeAreaProvider>

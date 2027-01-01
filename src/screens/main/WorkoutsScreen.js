@@ -104,6 +104,7 @@ const WorkoutsScreen = ({ navigation }) => {
     const [popupVisible, setPopupVisible] = useState(false);
     const [selectedid, setselectedid] = useState(null);
     const [hasuread, sethasunread] = useState(false)
+    const [InProgressWorkoutIds, setInProgressWorkoutIds] = useState([]);
 
 
     const onRefresh = async () => {
@@ -142,6 +143,9 @@ const WorkoutsScreen = ({ navigation }) => {
     const getAllRoutine = async (type) => {
         try {
             const response = await API.get('/routines/getAllRoutines?Category=' + (selectedCategory || 'All'));
+             setInProgressWorkoutIds(response?.data?.InProgressWorkoutIds||[]);
+            //  Alert.alert('In Progress Workout IDs:', JSON.stringify(InProgressWorkoutIds));
+            // console.log('In Progress Workout IDs:', InProgressWorkoutIds);
 
             if (response.data.success) {
                 console.log('All Routines:', response.data.routines);
@@ -342,15 +346,18 @@ const WorkoutsScreen = ({ navigation }) => {
                         <Ionicons name="time-outline" size={16} color={COLORS.secondary} />
                         <Text style={styles.cardInfoText}>{workout.duration}</Text>
                     </View>
-                    <View style={styles.cardInfo}>
-                        {workout.title === 'Push' ? (
+
+                    {InProgressWorkoutIds.length>0?<View style={styles.cardInfo}>
+                        {InProgressWorkoutIds.includes(workout._id) ? (
                             <View style={styles.statusBadge}>
-                                <Text style={styles.statusBadgeText}>In Progress</Text>
+                                <Text style={styles.statusBadgeText}>{`In Progress ${InProgressWorkoutIds.length}`}</Text>
                             </View>
                         ) : (
-                            <Text style={styles.unavailableText}>Unavailable</Text>
+                            <Text style={styles.unavailableText}>unavailable</Text>
                         )}
-                    </View>
+                    </View>:<></>}
+
+
                 </View>
             </View>
         </Pressable>

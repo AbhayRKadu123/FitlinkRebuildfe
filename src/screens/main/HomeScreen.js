@@ -9,11 +9,13 @@ import {
   StatusBar,
 } from 'react-native';
 import { useEffect } from 'react';
+import ExerciseLibraryCard from '../../components/ExerciseLibraryCard';
 import { Ionicons } from '@react-native-vector-icons/ionicons';
 import { useState } from 'react';
 import StepCounterCard from '../../components/StepCounterCard';
 import NutritionSummaryCard from '../../components/NutritionSummaryCard';
-import {GetUserDetail} from '../../utils/GetUserDetail';
+import { GetUserDetail } from '../../utils/GetUserDetail';
+import ExerciseProgressCard from '../../components/ExerciseProgressCard';
 // import API from '../../api/api'; // Adjust the import path as necessary
 import {
   // ScrollView,
@@ -65,13 +67,13 @@ export default function HomeScreen({ navigation }) {
     try {
       setNutritionLoading(true);
 
-     
-          const userdataresponse = await GetUserDetail();
-           setuserdetail(userdataresponse.user)
-// response.data.dailyLog
- const response = await API.get('/nutrition/foods/log/today');
-           settotalcalconsumed(response.data.dailyLog?.dailyTotals?.calories || 0)
-           
+
+      const userdataresponse = await GetUserDetail();
+      setuserdetail(userdataresponse.user)
+      // response.data.dailyLog
+      const response = await API.get('/nutrition/foods/log/today');
+      settotalcalconsumed(response.data.dailyLog?.dailyTotals?.calories || 0)
+
       if (response.data.success) {
         const dailyLog = response.data.dailyLog;
 
@@ -284,7 +286,13 @@ export default function HomeScreen({ navigation }) {
           </Text>
         </View>
 
+        {/* Exercise Library Card */}
+        <ExerciseLibraryCard onPress={() => navigation.navigate('ExerciseLibraryScreen')} />
+        <ExerciseProgressCard onPress={() => navigation.navigate('ExerciseProgressScreen')} />
+
         {/* step counter card */}
+
+
         <StepCounterCard navigation={navigation} />
         {/* Weekly Activity */}
         <NutritionSummaryCard userdetail={userdetail} nutritiondetail={totalcalconsumed} navigation={navigation} />
@@ -340,6 +348,8 @@ export default function HomeScreen({ navigation }) {
             />
           </View>
 
+
+
           <View style={styles.weeklyDays}>
             {weeklyActivity.map(item => (
               <View key={item.day} style={styles.weeklyDay}>
@@ -365,6 +375,7 @@ export default function HomeScreen({ navigation }) {
             ))}
           </View>
         </View>
+
 
         {/* Quick actions */}
         <Text style={styles.sectionTitle}>Quick actions</Text>

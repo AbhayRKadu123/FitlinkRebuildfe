@@ -138,7 +138,7 @@ const LogWorkoutScreen = ({ navigation, route }) => {
   const [imageurl, setimageurl] = useState(null)
   const [desc, setdesc] = useState(null)
   const [title, settitle] = useState(null)
-
+  const [showFinishModal, setShowFinishModal] = useState(false);
 
   const [vdourl, setvdourl] = useState(null)
 
@@ -629,7 +629,7 @@ const LogWorkoutScreen = ({ navigation, route }) => {
           durationMinutes,
         }
       );
-    Toast.show({
+      Toast.show({
         type: 'success',
         text1: 'Workout Saved',
         text2: response.data?.message || 'Workout saved successfully!',
@@ -943,6 +943,69 @@ const LogWorkoutScreen = ({ navigation, route }) => {
         imageUrl={imageurl || "https://res.cloudinary.com/kmhtx4jz/image/upload/q_auto/BenchPress.gif"}
         videoUrl={vdourl || "https://youtube.com/shorts/hWbUlkb5Ms4?si=HsXaqK-gHTWXQNFp"}
       /> */}
+      {showFinishModal && (
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalContainer}>
+
+            <View style={styles.modalIcon}>
+              <Ionicons
+                name="alert-circle"
+                size={34}
+                color="#246BFD"
+              />
+            </View>
+
+            <Text style={styles.modalTitle}>
+              Finish Workout?
+            </Text>
+
+            <Text style={styles.modalDescription}>
+              Are you sure you want to finish this workout?
+            </Text>
+
+            <View style={styles.warningBox}>
+              <Ionicons
+                name="information-circle"
+                size={20}
+                color="#E69A20"
+              />
+
+              <Text style={styles.warningText}>
+                Make sure you have pressed the Update Workout button
+                before finishing. Any unsaved progress may be lost.
+              </Text>
+            </View>
+
+            <View style={styles.modalButtons}>
+
+              <TouchableOpacity
+                style={styles.cancelButton}
+                onPress={() => setShowFinishModal(false)}
+                activeOpacity={0.8}
+              >
+                <Text style={styles.cancelButtonText}>
+                  Cancel
+                </Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={styles.finishButton}
+                onPress={() => {
+                  setShowFinishModal(false);
+                  HandleFinishWorkout();
+                }}
+                activeOpacity={0.8}
+              >
+                <Text style={styles.finishButtonText}>
+                  Finish Workout
+                </Text>
+              </TouchableOpacity>
+
+            </View>
+
+          </View>
+        </View>
+      )}
       <ExercisePreviewModal
         visible={showExercise}
         onClose={() => { setShowExercise(false); setimageurl(null); setvdourl(null); setdesc(null); settitle("") }}
@@ -965,6 +1028,10 @@ const LogWorkoutScreen = ({ navigation, route }) => {
           />
         }
       >
+
+        {/* Finish Workout Confirmation Popup */}
+
+
         <AddExerciseModal
           visible={showAddExercise}
           onClose={() => setShowAddExercise(false)}
@@ -1269,13 +1336,14 @@ const LogWorkoutScreen = ({ navigation, route }) => {
           )}
         </TouchableOpacity>
 
-        {existingSessionId&& <TouchableOpacity
+        {existingSessionId && <TouchableOpacity
           style={[
             styles.FinishButton,
             loadingfinish && styles.saveButtonDisabled,
           ]}
-          onPress={async () => {await HandleFinishWorkout()}}
-          disabled={loadingfinish }
+          // onPress={async () => {await HandleFinishWorkout()}}
+          onPress={() => setShowFinishModal(true)}
+          disabled={loadingfinish}
         >
           {loadingfinish ? (
             <ActivityIndicator color="#FFFFFF" />
@@ -1542,6 +1610,106 @@ const styles = StyleSheet.create({
 
   deleteColumn: {
     width: 35,
+  },
+  modalOverlay: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: 'rgba(0,0,0,0.50)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: 25,
+    zIndex: 999,
+    elevation: 15,
+  },
+
+  modalContainer: {
+    width: '100%',
+    backgroundColor: '#FFFFFF',
+    borderRadius: 22,
+    padding: 22,
+    alignItems: 'center',
+    elevation: 12,
+  },
+
+  modalIcon: {
+    width: 65,
+    height: 65,
+    borderRadius: 22,
+    backgroundColor: '#EAF1FF',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 16,
+  },
+
+  modalTitle: {
+    fontSize: 21,
+    fontWeight: '800',
+    color: '#172033',
+    marginBottom: 9,
+  },
+
+  modalDescription: {
+    fontSize: 14,
+    color: '#687386',
+    textAlign: 'center',
+    lineHeight: 21,
+  },
+
+  warningBox: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    backgroundColor: '#FFF8E9',
+    borderRadius: 12,
+    padding: 12,
+    marginTop: 19,
+    marginBottom: 22,
+    gap: 9,
+  },
+
+  warningText: {
+    flex: 1,
+    fontSize: 12.5,
+    color: '#8A641F',
+    lineHeight: 19,
+  },
+
+  modalButtons: {
+    flexDirection: 'row',
+    width: '100%',
+    gap: 11,
+  },
+
+  cancelButton: {
+    flex: 1,
+    height: 48,
+    borderRadius: 12,
+    backgroundColor: '#F0F3F8',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  cancelButtonText: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: '#475467',
+  },
+
+  finishButton: {
+    flex: 1.3,
+    height: 48,
+    borderRadius: 12,
+    backgroundColor: '#246BFD',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  finishButtonText: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: '#FFFFFF',
   },
 
   setRow: {

@@ -14,23 +14,16 @@ export default function HomeNavigation() {
       screenOptions={{
         headerShown: false,
         animation: 'slide_from_right',
+        initialRouteName: 'Home',
       }}
     >
       {/* ExerciseLibraryScreen */}
-        <Stack.Screen
-        name="ExerciseLibraryScreen"
-        component={ExerciseLibraryScreen}
-      />
-      <Stack.Screen
-  name="ExerciseProgressScreen"
-  component={ExerciseProgressScreen}
-  options={{ headerShown: false }}
-/>
+    
       <Stack.Screen
         name="Home"
         component={HomeScreen}
       />
-       <Stack.Screen
+      <Stack.Screen
         name="StepHistory"
         component={StepHistoryScreen}
       />
@@ -38,6 +31,15 @@ export default function HomeNavigation() {
         name="NutritionTracking"
         component={NutritionTrackingScreen}
       />
+       <Stack.Screen
+        name="ExerciseLibraryScreen"
+        component={ExerciseLibraryScreen}
+      /> 
+      <Stack.Screen
+        name="ExerciseProgressScreen"
+        component={ExerciseProgressScreen}
+        options={{ headerShown: false }}
+      /> 
       {/* HistoryWorkoutScreen */}
     </Stack.Navigator>
   );

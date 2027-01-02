@@ -11,6 +11,7 @@ import NotificationPage from "../screens/main/ProfileScreenSubscreens/Notificati
 import Nutritionprofile from "../screens/main/ProfileScreenSubscreens/Nutritionprofile.js"
 import MyGoalScreen from "../screens/main/ProfileScreenSubscreens/MyGoalScreen.js"
 import TermsAndConditionsScreen from "../screens/main/ProfileScreenSubscreens/TermsAndConditionsScreen.js"
+import AllPostsScreen from "../screens/main/ProfileScreenSubscreens/AllPostsScreen.js"
 const Stack = createNativeStackNavigator();
 
 export default function ProfileNavigation() {
@@ -30,6 +31,11 @@ export default function ProfileNavigation() {
         name="MyGoalScreen"
         component={MyGoalScreen}
       />
+      <Stack.Screen
+  name="AllPosts"
+  component={AllPostsScreen}
+  options={{ headerShown: false }}
+/>
       {/* PrivacyPolicyScreen */}
       <Stack.Screen
         name="PrivacyPolicyScreen"

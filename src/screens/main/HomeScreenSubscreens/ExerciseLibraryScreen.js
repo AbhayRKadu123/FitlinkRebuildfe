@@ -285,7 +285,7 @@ const ExerciseLibraryScreen = ({ navigation }) => {
       <View style={styles.header}>
         <TouchableOpacity
           style={styles.backButton}
-          onPress={() => navigation.goBack()}
+          onPress={() => navigation?.goBack()}
           activeOpacity={0.7}
         >
           <Ionicons

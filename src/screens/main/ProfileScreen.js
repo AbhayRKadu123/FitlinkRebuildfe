@@ -9,6 +9,7 @@ import {
   StatusBar,
   Alert,
 } from 'react-native';
+import ProfileOverviewCard from '../../components/ProfileScreenComponent/ProfileOverviewCard.js';
 import { Ionicons } from '@react-native-vector-icons/ionicons';
 import { Image } from 'react-native';
 import ImagePicker from 'react-native-image-crop-picker';
@@ -28,10 +29,12 @@ import API from '../../api/api.js';
 const ProfileScreen = ({ navigation }) => {
   const [showStepGoal, setShowStepGoal] = useState(false);
   const [Goal, setGoal] = useState(0);
+  const [fitnessExpanded, setFitnessExpanded] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [changePasswordVisible, setChangePasswordVisible] = useState(false);
+  const [generalExpanded, setGeneralExpanded] = useState(false);
   const [profileImage, setProfileImage] = useState(
-    userdetail?.profileImage||user?.profileImage || null
+    userdetail?.profileImage || user?.profileImage || null
   );
 
   // Sample profile data for now
@@ -47,14 +50,14 @@ const ProfileScreen = ({ navigation }) => {
   });
   let [userdetail, setuserdetail] = useState(null)
 
-  useEffect(()=>{
-// Alert.alert(userdetail?.profileImage)
-if(userdetail?.profileImage.trim()!=""){
-setProfileImage(userdetail?.profileImage)
+  useEffect(() => {
+    // Alert.alert(userdetail?.profileImage)
+    if (userdetail?.profileImage.trim() != "") {
+      setProfileImage(userdetail?.profileImage)
 
-}
+    }
 
-  },[userdetail])
+  }, [userdetail])
   const uploadProfileImage = async (image) => {
     try {
       const formData = new FormData();
@@ -77,13 +80,13 @@ setProfileImage(userdetail?.profileImage)
 
       if (response.data.success) {
         setProfileImage(response.data.profileImage);
-     Toast.show({
-  type: 'success',
-  text1: 'Success',
-  text2: 'Profile photo updated successfully!',
-  position: 'top', // or 'top'
-  visibilityTime: 3000,
-});
+        Toast.show({
+          type: 'success',
+          text1: 'Success',
+          text2: 'Profile photo updated successfully!',
+          position: 'top', // or 'top'
+          visibilityTime: 3000,
+        });
       }
     } catch (error) {
       console.log(
@@ -91,13 +94,13 @@ setProfileImage(userdetail?.profileImage)
         error.response?.data || error.message
       );
 
-   Toast.show({
-  type: 'error',
-  text1: 'Error',
-  text2: error.message || 'Unable to upload profile photo.',
-  position: 'bottom', // or 'top'
-  visibilityTime: 4000,
-});
+      Toast.show({
+        type: 'error',
+        text1: 'Error',
+        text2: error.message || 'Unable to upload profile photo.',
+        position: 'bottom', // or 'top'
+        visibilityTime: 4000,
+      });
 
     }
   };
@@ -315,7 +318,7 @@ setProfileImage(userdetail?.profileImage)
 
         {/* Statistics */}
         <View style={styles.statsContainer}>
-          <ProfileStat
+          {/* <ProfileStat
             icon="barbell-outline"
             value={userdetail?.totalWorkouts ?? 0}
             label="Workouts"
@@ -334,75 +337,163 @@ setProfileImage(userdetail?.profileImage)
             value={`${(userdetail?.totalWeightLifted ?? 0).toLocaleString('en-IN')} kg`}
             label="Weight Lifted"
             color="#F5A623"
+          /> */}
+          <ProfileStat
+            icon="people-outline"
+            value={userdetail?.totalFollowers ?? 0}
+            label="Followers"
+            color="#246BFD"
           />
+
+          <ProfileStat
+            icon="person-add-outline"
+            value={userdetail?.totalFollowing ?? 0}
+            label="Following"
+            color="#20A66B"
+          />
+
+          <ProfileStat
+            icon="images-outline"
+            value={userdetail?.totalPosts ?? 0}
+            label="Posts"
+            color="#F5A623"
+          />
+
         </View>
+        <ProfileOverviewCard
+          totalWeightLifted={userdetail?.totalWeightLifted ? `${(userdetail.totalWeightLifted).toLocaleString('en-IN')} kg` : '0 kg'}
+          totalWorkouts={userdetail?.totalWorkouts ?? 0}
+          totalReps={userdetail?.totalReps ? `${(userdetail.totalReps).toLocaleString('en-IN')}` : '0'}
+          posts={userdetail?.posts || [
+            { _id: '1', image: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRhQrwC_4K87ak0I1MdrDU2lBxXeBDaB1lIuBg8IGEefg&s=10' },
+            { _id: '2', image: 'https://images.ctfassets.net/hrltx12pl8hq/5596z2BCR9KmT1KeRBrOQa/4070fd4e2f1a13f71c2c46afeb18e41c/shutterstock_451077043-hero1.jpg?fit=fill&w=600&h=400' },
+            { _id: '3', image: 'https://www.adobe.com/creativecloud/photography/discover/media_131179edca5f92db203e2b78cb8a308605afbc958.png?width=1200&format=pjpg&optimize=medium' },
+            // { _id: '4', image: 'https://example.com/post4.jpg' },
+          ]}
+          onViewMore={() => navigation.navigate('AllPosts')}
+          onPostPress={(post) => navigation.navigate('PostDetails', { post })}
+        />
 
         {/* My Goals */}
-        <View style={styles.sectionCard}>
-          <Text style={styles.sectionHeading}>Your Fitness</Text>
+     <View style={styles.sectionCard}>
 
-          <MenuItem
-            icon="locate-outline"
-            title="My Goals"
-            subtitle={userdetail?.goal || "Build Strength"}
-            onPress={() => handleMenuPress('MyGoalScreen')}
-          />
+  {/* DROPDOWN HEADER */}
+  <TouchableOpacity
+    style={styles.dropdownHeader}
+    activeOpacity={0.7}
+    onPress={() => setFitnessExpanded(prev => !prev)}
+  >
+    <View>
+      <Text style={styles.sectionHeading}>Your Fitness</Text>
+      <Text style={styles.dropdownSubtitle}>
+        Goals, nutrition and daily activity
+      </Text>
+    </View>
 
-          <View style={styles.menuDivider} />
+    <Ionicons
+      name={fitnessExpanded ? "chevron-up" : "chevron-down"}
+      size={22}
+      color="#246BFD"
+    />
+  </TouchableOpacity>
 
-          <MenuItem
-            icon="nutrition-outline"
-            title="Nutrition Profile"
-            subtitle={`${userdetail?.nutritionProfile?.calories || 0} cal • ${userdetail?.nutritionProfile?.protein || 0}g Protein`}
-            color="#20A66B"
-            onPress={() => handleMenuPress('Nutritionprofile')}
-          />
-          {/* Nutritionprofile */}
-          <MenuItem
-            icon="footsteps-outline"
-            title="Daily Step Goal"
-            subtitle={`${userdetail?.stepGoal || 10000} steps`}
-            onPress={() => handleMenuPress('StepGoalScreen')}
-          />
+  {/* DROPDOWN CONTENT */}
+  {fitnessExpanded && (
+    <View style={styles.dropdownContent}>
 
-          <View style={styles.menuDivider} />
-        </View>
+      <MenuItem
+        icon="locate-outline"
+        title="My Goals"
+        subtitle={userdetail?.goal || "Build Strength"}
+        onPress={() => handleMenuPress('MyGoalScreen')}
+      />
+
+      <View style={styles.menuDivider} />
+
+      <MenuItem
+        icon="nutrition-outline"
+        title="Nutrition Profile"
+        subtitle={`${userdetail?.nutritionProfile?.calories || 0} cal • ${userdetail?.nutritionProfile?.protein || 0}g Protein`}
+        color="#20A66B"
+        onPress={() => handleMenuPress('Nutritionprofile')}
+      />
+
+      <View style={styles.menuDivider} />
+
+      <MenuItem
+        icon="footsteps-outline"
+        title="Daily Step Goal"
+        subtitle={`${userdetail?.stepGoal || 10000} steps`}
+        onPress={() => handleMenuPress('StepGoalScreen')}
+      />
+
+    </View>
+  )}
+
+</View>
 
         {/* App Settings */}
-        <View style={styles.sectionCard}>
-          <Text style={styles.sectionHeading}>General</Text>
+       <View style={styles.sectionCard}>
 
-          <MenuItem
-            icon="settings-outline"
-            title="App Settings"
-            onPress={() => handleMenuPress('App Settings')}
-          />
+  {/* DROPDOWN HEADER */}
+  <TouchableOpacity
+    style={styles.dropdownHeader}
+    activeOpacity={0.7}
+    onPress={() => setGeneralExpanded(prev => !prev)}
+  >
+    <View>
+      <Text style={styles.sectionHeading}>General</Text>
+      <Text style={styles.dropdownSubtitle}>
+        Settings, notifications and support
+      </Text>
+    </View>
 
-          <View style={styles.menuDivider} />
+    <Ionicons
+      name={generalExpanded ? "chevron-up" : "chevron-down"}
+      size={22}
+      color="#246BFD"
+    />
+  </TouchableOpacity>
 
-          <MenuItem
-            icon="notifications-outline"
-            title="Notifications"
-            onPress={() => handleMenuPress('Notifications')}
-          />
+  {/* DROPDOWN CONTENT */}
+  {generalExpanded && (
+    <View style={styles.dropdownContent}>
 
-          <View style={styles.menuDivider} />
+      <MenuItem
+        icon="settings-outline"
+        title="App Settings"
+        onPress={() => handleMenuPress('App Settings')}
+      />
 
-          <MenuItem
-            icon="help-circle-outline"
-            title="Help & Support"
-            onPress={() => handleMenuPress('Help & Support')}
-          />
+      <View style={styles.menuDivider} />
 
-          <View style={styles.menuDivider} />
+      <MenuItem
+        icon="notifications-outline"
+        title="Notifications"
+        onPress={() => handleMenuPress('Notifications')}
+      />
 
-          <MenuItem
-            icon="information-circle-outline"
-            title="About FitLink"
-            subtitle="Version 1.0.0"
-            onPress={() => handleMenuPress('About FitLink')}
-          />
-        </View>
+      <View style={styles.menuDivider} />
+
+      <MenuItem
+        icon="help-circle-outline"
+        title="Help & Support"
+        onPress={() => handleMenuPress('Help & Support')}
+      />
+
+      <View style={styles.menuDivider} />
+
+      <MenuItem
+        icon="information-circle-outline"
+        title="About FitLink"
+        subtitle="Version 1.0.0"
+        onPress={() => handleMenuPress('About FitLink')}
+      />
+
+    </View>
+  )}
+
+</View>
 
         {/* Logout */}
         <TouchableOpacity
@@ -461,6 +552,22 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     color: '#FFFFFF',
   },
+  dropdownHeader: {
+  flexDirection: 'row',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  paddingVertical: 5,
+},
+
+dropdownSubtitle: {
+  fontSize: 12,
+  color: '#8A94A6',
+  marginTop: 4,
+},
+
+dropdownContent: {
+  marginTop: 12,
+},
 
   settingsButton: {
     width: 42,

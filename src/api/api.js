@@ -52,8 +52,8 @@ import { navigationRef } from '../navigation/NavigationService';
 import { Alert } from 'react-native';
 
 const API = axios.create({
-    baseURL: 'http://10.42.106.96:5000/api',
-    // baseURL: 'https://fitlinkrebuildbackend.onrender.com/api',
+    // baseURL: 'http://10.42.106.96:5000/api',
+    baseURL: 'https://fitlinkrebuildbackend.onrender.com/api',
     headers: {
         'Content-Type': 'application/json',
     },

@@ -37,9 +37,9 @@ const ProfileScreen = ({ navigation }) => {
     userdetail?.profileImage || user?.profileImage || null
   );
 const [posts, setPosts] = useState([]);
-useEffect(() => {
-  fetchUserPosts();
-} , []);
+// useEffect(() => {
+//   fetchUserPosts();
+// } , []);
 
    const fetchUserPosts = async () => {
   try {
@@ -151,10 +151,11 @@ useEffect(() => {
   //     },[])
   const fetchUserDetails = async () => {
     try {
+      setPosts([]); // Clear the posts before fetching new ones
       const response = await GetUserDetail();
       setuserdetail(response.user)
       const Response = await API.get('/userinfo/getweightstatistics');
-
+fetchUserPosts()
       if (Response.data.success) {
         setuserdetail(prev => ({
           ...prev,
@@ -220,6 +221,7 @@ useEffect(() => {
   const onRefresh = () => {
     setRefreshing(true);
     fetchUserDetails().finally(() => setRefreshing(false));
+    setPosts([]); // Clear the posts before fetching new ones
   }
   useEffect(() => {
     fetchUserDetails()

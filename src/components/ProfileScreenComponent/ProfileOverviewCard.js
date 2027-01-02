@@ -273,7 +273,7 @@ const styles = StyleSheet.create({
 
   postsContainer: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
+    justifyContent: 'start',
     width: '100%',
   },
 
@@ -281,6 +281,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     overflow: 'hidden',
     backgroundColor: '#F1F4F9',
+    marginRight: 8,
   },
 
   postImage: {

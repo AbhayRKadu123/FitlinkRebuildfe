@@ -69,13 +69,13 @@ import ProfileScreen from '../screens/main/ProfileScreen';
 import HistoryNavigation from "../navigation/HistoryNavigation";
 import ProfileNavigation from "../navigation/ProfileNavigator";
 import HomeNavigation from "../navigation/HomeNavigation";
-
+import FeedNavigation from "../navigation/FeedNavigation" // Import the AddPostScreen component
 const Tab = createBottomTabNavigator();
 
 const tabIcons = {
   Home: ['home-outline', 'home'],
   Workouts: ['barbell-outline', 'barbell'],
-  AddPost: ['add-circle-outline', 'add-circle'],
+  Feed: ['people-outline', 'people'],
   History: ['calendar-outline', 'calendar'],
   Profile: ['person-outline', 'person'],
 };
@@ -115,12 +115,16 @@ export default function AppTabs() {
 
       <Tab.Screen name="Workouts" component={workoutsnavigation} />
 
-      <Tab.Screen
-        name="AddPost"
-        component={HomeScreen}
-        options={{ tabBarLabel: 'Add Post' }}
-      />
-
+      {/* <Tab.Screen
+  name="AddPost"
+  component={AddPostScreen}
+  options={{ tabBarLabel: 'Add Post' }}
+/> */}
+<Tab.Screen
+  name="Feed"
+  component={FeedNavigation}
+  options={{ tabBarLabel: 'Feed' }}
+/>
       <Tab.Screen name="History" component={HistoryNavigation} />
 
       <Tab.Screen name="Profile" component={ProfileNavigation} />

@@ -234,7 +234,7 @@ const FeedScreen = ({ navigation }) => {
   };
 
   return (
-    <SafeAreaView style={styles.container}>
+    <View style={styles.container}>
       <StatusBar backgroundColor="#FFFFFF" barStyle="dark-content" />
 
       {/* HEADER */}
@@ -290,7 +290,7 @@ const FeedScreen = ({ navigation }) => {
         <Text style={styles.floatingButtonText}>Create Post</Text>
       </TouchableOpacity>
 
-    </SafeAreaView>
+    </View>
   );
 };
 

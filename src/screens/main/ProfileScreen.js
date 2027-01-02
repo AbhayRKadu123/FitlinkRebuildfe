@@ -36,7 +36,27 @@ const ProfileScreen = ({ navigation }) => {
   const [profileImage, setProfileImage] = useState(
     userdetail?.profileImage || user?.profileImage || null
   );
+const [posts, setPosts] = useState([]);
+useEffect(() => {
+  fetchUserPosts();
+} , []);
 
+   const fetchUserPosts = async () => {
+  try {
+    const postsResponse = await API.get(
+      '/userinfo/my-activity?type=posts&page=1&limit=3'
+    );
+
+    if (postsResponse.data.success) {
+      setPosts(postsResponse.data.posts);
+    }
+  } catch (error) {
+    console.log(
+      'Fetch User Posts Error:',
+      error.response?.data || error.message
+    );
+  }
+}
   // Sample profile data for now
   const [user] = useState({
     name: 'Abhay Kadu',
@@ -203,6 +223,7 @@ const ProfileScreen = ({ navigation }) => {
   }
   useEffect(() => {
     fetchUserDetails()
+    fetchUserPosts().finally(() => setRefreshing(false));
 
   }, [])
 
@@ -364,7 +385,7 @@ const ProfileScreen = ({ navigation }) => {
           totalWeightLifted={userdetail?.totalWeightLifted ? `${(userdetail.totalWeightLifted).toLocaleString('en-IN')} kg` : '0 kg'}
           totalWorkouts={userdetail?.totalWorkouts ?? 0}
           totalReps={userdetail?.totalReps ? `${(userdetail.totalReps).toLocaleString('en-IN')}` : '0'}
-          posts={userdetail?.posts || [
+          posts={posts || [
             { _id: '1', image: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRhQrwC_4K87ak0I1MdrDU2lBxXeBDaB1lIuBg8IGEefg&s=10' },
             { _id: '2', image: 'https://images.ctfassets.net/hrltx12pl8hq/5596z2BCR9KmT1KeRBrOQa/4070fd4e2f1a13f71c2c46afeb18e41c/shutterstock_451077043-hero1.jpg?fit=fill&w=600&h=400' },
             { _id: '3', image: 'https://www.adobe.com/creativecloud/photography/discover/media_131179edca5f92db203e2b78cb8a308605afbc958.png?width=1200&format=pjpg&optimize=medium' },

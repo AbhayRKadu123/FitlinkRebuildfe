@@ -6,7 +6,7 @@ import {
   Image,
   TouchableOpacity,
   StyleSheet,
-  ScrollView,
+  useWindowDimensions,
 } from 'react-native';
 import { Ionicons } from '@react-native-vector-icons/ionicons';
 
@@ -18,6 +18,16 @@ const ProfileOverviewCard = ({
   onViewMore,
   onPostPress,
 }) => {
+  const { width: screenWidth } = useWindowDimensions();
+
+  // Calculate three equally sized square post images
+  const cardWidth = screenWidth - 32;
+  const cardPadding = 16;
+  const imageGap = 8;
+
+  const postSize =
+    (cardWidth - cardPadding * 2 - imageGap * 2) / 3;
+
   const stats = [
     {
       icon: 'barbell-outline',
@@ -46,7 +56,9 @@ const ProfileOverviewCard = ({
       <View style={styles.section}>
         <View style={styles.sectionHeader}>
           <View>
-            <Text style={styles.sectionTitle}>Fitness Overview</Text>
+            <Text style={styles.sectionTitle}>
+              Fitness Overview
+            </Text>
             <Text style={styles.sectionSubtitle}>
               Your overall training performance
             </Text>
@@ -103,7 +115,9 @@ const ProfileOverviewCard = ({
             onPress={onViewMore}
             activeOpacity={0.7}
           >
-            <Text style={styles.viewMoreText}>View More</Text>
+            <Text style={styles.viewMoreText}>
+              View More
+            </Text>
           </TouchableOpacity>
         </View>
 
@@ -112,12 +126,20 @@ const ProfileOverviewCard = ({
             {posts.slice(0, 3).map((post, index) => (
               <TouchableOpacity
                 key={post._id || index}
-                style={styles.postItem}
+                style={[
+                  styles.postItem,
+                  {
+                    width: postSize,
+                    height: postSize,
+                  },
+                ]}
                 activeOpacity={0.85}
                 onPress={() => onPostPress?.(post)}
               >
                 <Image
-                  source={{ uri: post.image }}
+                  source={{
+                    uri: post.imageUrl || post.image,
+                  }}
                   style={styles.postImage}
                   resizeMode="cover"
                 />
@@ -143,7 +165,10 @@ const ProfileOverviewCard = ({
             onPress={onViewMore}
             activeOpacity={0.8}
           >
-            <Text style={styles.viewAllText}>View All Posts</Text>
+            <Text style={styles.viewAllText}>
+              View All Posts
+            </Text>
+
             <Ionicons
               name="arrow-forward"
               size={16}
@@ -248,13 +273,12 @@ const styles = StyleSheet.create({
 
   postsContainer: {
     flexDirection: 'row',
-    gap: 9,
+    justifyContent: 'space-between',
+    width: '100%',
   },
 
   postItem: {
-    flex: 1,
-    aspectRatio: 1,
-    borderRadius: 12,
+    borderRadius: 10,
     overflow: 'hidden',
     backgroundColor: '#F1F4F9',
   },

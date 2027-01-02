@@ -12,7 +12,11 @@ import {
   KeyboardAvoidingView,
   Platform,
 } from 'react-native';
-
+import {
+  // Keep your existing imports
+  ActivityIndicator,
+} from 'react-native';
+import API from '../../../api/api'; // Adjust the path as necessary
 import { Ionicons } from '@react-native-vector-icons/ionicons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import ImagePicker from 'react-native-image-crop-picker';
@@ -21,6 +25,7 @@ import Toast from 'react-native-toast-message';
 const AddPostScreen = ({ navigation }) => {
   const [selectedImage, setSelectedImage] = useState(null);
   const [caption, setCaption] = useState('');
+  const [loading, setLoading] = useState(false);
 
   // Select image
   const handleSelectImage = async () => {
@@ -55,24 +60,68 @@ const AddPostScreen = ({ navigation }) => {
   };
 
   // Dummy post action
-  const handleCreatePost = () => {
-    if (!selectedImage) {
-      Toast.show({
-        type: 'error',
-        text1: 'Select an image',
-        text2: 'Please add an image to your post.',
-      });
-      return;
-    }
-
+  const handleCreatePost = async () => {
+  if (!selectedImage) {
     Toast.show({
-      type: 'success',
-      text1: 'Post preview created!',
-      text2: 'Backend upload will be connected later.',
+      type: 'error',
+      text1: 'Select an image',
+      text2: 'Please add an image to your post.',
+    });
+    return;
+  }
+
+  try {
+    setLoading(true);
+
+    const formData = new FormData();
+
+    formData.append('image', {
+      uri: selectedImage.uri,
+      type: selectedImage.mime || 'image/jpeg',
+      name: selectedImage.filename || `post_${Date.now()}.jpg`,
     });
 
-    // Backend API integration will be added later.
-  };
+    formData.append('caption', caption.trim());
+
+    const response = await API.post(
+  '/posts/newpost?postType=image',
+  formData,
+  {
+    headers: {
+      'Content-Type': 'multipart/form-data',
+    },
+  }
+);
+
+    if (response.data.success) {
+      Toast.show({
+        type: 'success',
+        text1: 'Post created!',
+        text2: 'Your post has been shared successfully.',
+      });
+
+      setSelectedImage(null);
+      setCaption('');
+
+      navigation.goBack();
+    }
+
+  } catch (error) {
+    console.log(
+      'Create Post Error:',
+      error.response?.data || error.message
+    );
+
+    Toast.show({
+      type: 'error',
+      text1: 'Unable to create post',
+      text2: error.response?.data?.message || 'Please try again.',
+    });
+
+  } finally {
+    setLoading(false);
+  }
+};
 
   return (
     <View style={styles.container}>
@@ -225,23 +274,30 @@ const AddPostScreen = ({ navigation }) => {
 
           {/* CREATE POST BUTTON */}
           <TouchableOpacity
-            style={[
-              styles.postButton,
-              !selectedImage && styles.disabledButton,
-            ]}
-            activeOpacity={0.8}
-            onPress={handleCreatePost}
-          >
-            <Ionicons
-              name="paper-plane-outline"
-              size={19}
-              color="#FFFFFF"
-            />
+  style={[
+    styles.postButton,
+    (!selectedImage || loading) && styles.disabledButton,
+  ]}
+  activeOpacity={0.8}
+  disabled={!selectedImage || loading}
+  onPress={handleCreatePost}
+>
+  {loading ? (
+    <ActivityIndicator color="#FFFFFF" />
+  ) : (
+    <>
+      <Ionicons
+        name="paper-plane-outline"
+        size={19}
+        color="#FFFFFF"
+      />
 
-            <Text style={styles.postButtonText}>
-              Share Post
-            </Text>
-          </TouchableOpacity>
+      <Text style={styles.postButtonText}>
+        Share Post
+      </Text>
+    </>
+  )}
+</TouchableOpacity>
 
         </ScrollView>
       </KeyboardAvoidingView>

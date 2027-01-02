@@ -112,9 +112,26 @@ export default function HomeScreen({ navigation }) {
   useEffect(() => {
     FetchUserNutritionData();
   }, []);
+  const fetchUserPosts = async () => {
+  try {
+    const postsResponse = await API.get(
+      '/profile/myactivity?type=posts&page=1&limit=3'
+    );
+
+    if (postsResponse.data.success) {
+      setPosts(postsResponse.data.posts);
+    }
+  } catch (error) {
+    console.log(
+      'Fetch User Posts Error:',
+      error.response?.data || error.message
+    );
+  }
+};
   const fetchTodayActivity = async () => {
     try {
       const response = await API.get('/homepagedata/todays-activity');
+      
 
       if (response.data.success) {
         setTodayActivity(response.data.data);
